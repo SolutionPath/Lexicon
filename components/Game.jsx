@@ -31,7 +31,7 @@ const SFX = (() => {
   return {
     tick: () => tone(800, 0.04, 0.06, "square", 0.003),
     select: () => tone(520, 0.08, 0.08, "sine", 0.005),
-    found: (combo) => { const b = 440 + Math.min(combo, 8) * 40; chord([b, b * 1.25, b * 1.5], 0.25, 0.1, "sine", 35) },
+    found: (progression) => { const b = 440 + Math.min(progression, 10) * 40; chord([b, b * 1.25, b * 1.5], 0.25, 0.1, "sine", 35) },
     bonus: () => chord([660, 830, 990], 0.2, 0.08, "triangle", 40),
     error: () => { tone(200, 0.15, 0.08, "sawtooth"); tone(160, 0.15, 0.06, "sawtooth") },
     complete: () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.35, 0.1, "sine", 0.01), i * 100)) },
@@ -703,7 +703,7 @@ function GameInner() {
   const onFound = (word, selCells) => {
     const now = Date.now(), nc = (now - lfRef.current < 5000) ? combo + 1 : 1;
     lfRef.current = now; if (nc > mcRef.current) mcRef.current = nc; setCombo(nc); setComboGlow(Math.min(nc, 8));
-    if (soundOn) SFX.found(nc);
+    if (soundOn) SFX.found(found.size + 1);
     const pts = word.length * 10 * nc * (di + 1); setScore(s => s + pts); setFPts(pts); setTimeout(() => setFPts(null), 1200);
     gainXp(pts);
     const txArr = nc >= 5 ? ["💥 LEGENDARY " + nc + "x!", "🌊 UNSTOPPABLE!", "⚡ GODLIKE " + nc + "x!"] : nc >= 3 ? ["🔥 " + nc + "x COMBO!", "BLAZING " + nc + "x!", "💫 ON FIRE!"] : ["Nice!", "Great!", "Awesome!", "Stellar!", "Brilliant!", "Sharp!", "Superb!"];
