@@ -348,6 +348,11 @@ const detectCSSCapabilities = () => {
 // GAME COMPONENT
 // ══════════════════════════════════════════════════════════
 function GameInner() {
+  // ══════════════════════════════════════════════════════════
+  // FEATURE FLAG: CSS Color System Migration (Phase 0)
+  // ══════════════════════════════════════════════════════════
+  const USE_CSS_COLORS = process.env.NEXT_PUBLIC_USE_CSS_COLORS === 'true';
+  
   // Detect browsers with known color rendering issues:
   // - All WebViews (WhatsApp, Facebook, Instagram, Twitter, LinkedIn, etc.)
   // - Samsung Internet
@@ -543,7 +548,7 @@ function GameInner() {
     // Mark cells as bonus-found
     setBonusCellMap(prev => { const n = new Set(prev); cells.forEach(p => n.add(ck(p.r, p.c))); return n });
     // Wave animation + particles (same as target words)
-    const wa = {}; cells.forEach((p, i) => { wa[ck(p.r, p.c)] = "wave-" + i }); setCellFX(wa);
+    const waveAnims = {}; cells.forEach((p, i) => { waveAnims[ck(p.r, p.c)] = "wave-" + i }); setCellFX(waveAnims);
     const waveEnd = cells.length * 70 + 350;
     setTimeout(() => spawnParticles(cells), 150);
     // Cascade mode: pop and drop for bonus words too
@@ -567,7 +572,7 @@ function GameInner() {
     setDefWord(word); setDefn(DEFS[word] || "A great word!");
     // Use actual swiped cells for animation, fall back to placed position
     const pos = selCells || placed[word] || [];
-    const wa = {}; pos.forEach((p, i) => { wa[ck(p.r, p.c)] = "wave-" + i }); setCellFX(wa);
+    const waveAnims = {}; pos.forEach((p, i) => { waveAnims[ck(p.r, p.c)] = "wave-" + i }); setCellFX(waveAnims);
     const waveEnd = pos.length * 70 + 350;
     setTimeout(() => spawnParticles(pos), 150);
     const nf = new Set(found); nf.add(word); setFound(nf);
