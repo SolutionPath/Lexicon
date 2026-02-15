@@ -311,6 +311,40 @@ const boostHex = (hex, satMul = 3.0, lightMul = 1.6) => {
 };
 
 // ══════════════════════════════════════════════════════════
+// CSS CAPABILITY DETECTION
+// ══════════════════════════════════════════════════════════
+const detectCSSCapabilities = () => {
+  if (typeof window === "undefined") return { gradientText: true, backdropFilter: true, complexGradients: true };
+  
+  try {
+    const div = document.createElement("div");
+    div.style.cssText = "position:absolute;left:-9999px;top:-9999px;";
+    document.body.appendChild(div);
+    
+    // Test background-clip: text support
+    div.style.backgroundClip = "text";
+    div.style.webkitBackgroundClip = "text";
+    const gradientText = div.style.backgroundClip === "text" || div.style.webkitBackgroundClip === "text";
+    
+    // Test backdrop-filter support
+    div.style.backdropFilter = "blur(10px)";
+    div.style.webkitBackdropFilter = "blur(10px)";
+    const backdropFilter = div.style.backdropFilter === "blur(10px)" || div.style.webkitBackdropFilter === "blur(10px)";
+    
+    // Test complex gradient support (3+ color stops)
+    div.style.background = "linear-gradient(135deg, #ff0000 0%, #00ff00 50%, #0000ff 100%)";
+    const complexGradients = div.style.background.includes("linear-gradient");
+    
+    document.body.removeChild(div);
+    
+    return { gradientText, backdropFilter, complexGradients };
+  } catch {
+    // Safe fallback - assume modern browser
+    return { gradientText: true, backdropFilter: true, complexGradients: true };
+  }
+};
+
+// ══════════════════════════════════════════════════════════
 // GAME COMPONENT
 // ══════════════════════════════════════════════════════════
 function GameInner() {
@@ -341,7 +375,22 @@ function GameInner() {
       return false;
     }
   }, []);
+  
+  // Detect CSS capabilities for progressive fallbacks
+  const cssCapabilities = useMemo(() => detectCSSCapabilities(), []);
+  
+  // Use simplified rendering if browser has limited capabilities OR is a known problematic browser
+  const useSimplifiedRendering = isColorLimitedBrowser || !cssCapabilities.gradientText;
+  
+  // Boost colors for limited browsers, use 2-color gradients if complex gradients not supported
   const wa = useCallback((hex) => (isColorLimitedBrowser ? boostHex(hex) : hex), [isColorLimitedBrowser]);
+  const gradient = useCallback((colors) => {
+    if (useSimplifiedRendering) return colors[0]; // Solid color fallback
+    if (!cssCapabilities.complexGradients && colors.length > 2) {
+      return `linear-gradient(135deg, ${colors[0]}, ${colors[colors.length - 1]})`; // 2-color fallback
+    }
+    return `linear-gradient(135deg, ${colors.join(", ")})`; // Full gradient
+  }, [useSimplifiedRendering, cssCapabilities.complexGradients]);
 
   const [menu, setMenu] = useState(true);
   const [di, setDi] = useState(0);
@@ -959,7 +1008,7 @@ function GameInner() {
           {/* Top spacer */}
           <div style={{ flex: 1, minHeight: 8 }} />
           {/* Branding block */}
-          <div className={isColorLimitedBrowser ? "" : "grdtxt"} style={{ fontSize: S.headingFont, fontWeight: 900, background: isColorLimitedBrowser ? T.a1 : "linear-gradient(135deg," + T.a1 + "," + T.a3 + "," + T.a2 + ")", color: isColorLimitedBrowser ? T.a1 : undefined, letterSpacing: 5, lineHeight: 1 }}>LEXICON</div>
+          <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: S.headingFont, fontWeight: 900, background: useSimplifiedRendering ? T.a1 : "linear-gradient(135deg," + T.a1 + "," + T.a3 + "," + T.a2 + ")", color: useSimplifiedRendering ? T.a1 : undefined, letterSpacing: 5, lineHeight: 1 }}>LEXICON</div>
           <div style={{ fontSize: 11, color: CLR.textMuted, letterSpacing: 6, marginTop: 3 }}>WORD SEARCH</div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 6, width: isPhone ? "65%" : "50%" }}>
             <div style={{ flex: 1 }}>
@@ -1016,15 +1065,15 @@ function GameInner() {
           {/* Bottom spacer */}
           <div style={{ flex: 0.5, minHeight: 8 }} />
         </div>
-        <Styles t={T} isColorLimitedBrowser={isColorLimitedBrowser} />
+        <Styles t={T} useSimplifiedRendering={useSimplifiedRendering} cssCapabilities={cssCapabilities} />
       </div>
     );
   }
 
   // ═══════════════════ GAME OVERLAYS ═══════════════════
   const overlays = (<>{glowOverlay}{flashOverlay}{confettiEl}{catBanner}{achvEl}{statsPanel}</>);
-  const toastEls = (<>{toast && <Toast t={T} text={toast} isPhone={isPhone} isColorLimitedBrowser={isColorLimitedBrowser} />}{fPts != null && <FP pts={fPts} t={T} />}</>);
-  const modalEl = modal ? <Mdl t={T} S={S} score={score} mc={mcRef.current} wc={words.length} hints={hints} diff={diff} md={md} next={nextLvl} close={() => setModal(false)} bonus={bonusWords.size} timed={timed} timeLeft={timeLeft} daily={daily} isTouch={isTouch} isColorLimitedBrowser={isColorLimitedBrowser} /> : null;
+  const toastEls = (<>{toast && <Toast t={T} text={toast} isPhone={isPhone} useSimplifiedRendering={useSimplifiedRendering} isColorLimitedBrowser={isColorLimitedBrowser} />}{fPts != null && <FP pts={fPts} t={T} />}</>);
+  const modalEl = modal ? <Mdl t={T} S={S} score={score} mc={mcRef.current} wc={words.length} hints={hints} diff={diff} md={md} next={nextLvl} close={() => setModal(false)} bonus={bonusWords.size} timed={timed} timeLeft={timeLeft} daily={daily} isTouch={isTouch} useSimplifiedRendering={useSimplifiedRendering} /> : null;
 
   // ═══════════════════ DESKTOP 3-COLUMN ═══════════════════
   if (isDesktop) {
@@ -1036,7 +1085,7 @@ function GameInner() {
           <div style={{ width: S.sideW, display: "flex", flexDirection: "column", gap: S.sectionGap, paddingTop: 6, flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {menuBtn("☰", "Menu", () => setMenu(true))}
-              <div className={isColorLimitedBrowser ? "" : "grdtxt"} style={{ fontSize: 18, fontWeight: 900, background: isColorLimitedBrowser ? T.a1 : "linear-gradient(135deg," + T.a1 + "," + T.a3 + "," + T.a2 + ")", color: isColorLimitedBrowser ? T.a1 : undefined, letterSpacing: 2 }}>LEXICON</div>
+              <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: 18, fontWeight: 900, background: useSimplifiedRendering ? T.a1 : "linear-gradient(135deg," + T.a1 + "," + T.a3 + "," + T.a2 + ")", color: useSimplifiedRendering ? T.a1 : undefined, letterSpacing: 2 }}>LEXICON</div>
               {daily && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: T.a4 + "20", color: T.a4, fontWeight: 700 }}>DAILY</span>}
             </div>
             {xpBar}
@@ -1077,7 +1126,7 @@ function GameInner() {
           </div>
         </div>
         {modalEl}
-        <Styles t={T} isColorLimitedBrowser={isColorLimitedBrowser} />
+        <Styles t={T} useSimplifiedRendering={useSimplifiedRendering} cssCapabilities={cssCapabilities} />
       </div>
     );
   }
@@ -1091,7 +1140,7 @@ function GameInner() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0", flexShrink: 0 }}>
           <button onClick={() => setSoundOn(!soundOn)} aria-label={soundOn ? "Mute" : "Unmute"} style={{ minWidth: 36, minHeight: 36, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", color: CLR.textMuted, fontSize: 16, cursor: "pointer", padding: 0 }}>{soundOn ? "🔊" : "🔇"}</button>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <div className={isColorLimitedBrowser ? "" : "grdtxt"} style={{ fontSize: 16, fontWeight: 900, background: isColorLimitedBrowser ? T.a1 : "linear-gradient(135deg," + T.a1 + "," + T.a3 + "," + T.a2 + ")", color: isColorLimitedBrowser ? T.a1 : undefined, letterSpacing: 3 }}>LEXICON</div>
+            <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: 16, fontWeight: 900, background: useSimplifiedRendering ? T.a1 : "linear-gradient(135deg," + T.a1 + "," + T.a3 + "," + T.a2 + ")", color: useSimplifiedRendering ? T.a1 : undefined, letterSpacing: 3 }}>LEXICON</div>
             {daily && <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 5, background: T.a4 + "20", color: T.a4, fontWeight: 700 }}>DAILY</span>}
           </div>
           {menuBtn("☰", "Menu", () => setMenu(true))}
@@ -1141,7 +1190,7 @@ function GameInner() {
         </div>
       </div>
       {modalEl}
-      <Styles t={T} isColorLimitedBrowser={isColorLimitedBrowser} />
+      <Styles t={T} useSimplifiedRendering={useSimplifiedRendering} cssCapabilities={cssCapabilities} />
     </div>
   );
 }
@@ -1157,22 +1206,22 @@ function Orbs({ t }) {
   );
 }
 
-function Toast({ t, text, isPhone, isColorLimitedBrowser }) {
+function Toast({ t, text, isPhone, useSimplifiedRendering, isColorLimitedBrowser }) {
   const isBig = text.includes("COMBO") || text.includes("LEGENDARY") || text.includes("UNSTOPPABLE") || text.includes("GODLIKE") || text.includes("FIRE") || text.includes("BONUS");
   const a1 = isColorLimitedBrowser ? boostHex(t.a1) : t.a1;
   const a4 = isColorLimitedBrowser ? boostHex(t.a4) : t.a4;
-  return (<div role="alert" aria-live="polite" className={isColorLimitedBrowser ? "" : "grdtxt"} style={{ position: "fixed", top: "13%", left: "50%", transform: "translate(-50%,-50%)", fontSize: isBig ? (isPhone ? 24 : 30) : (isPhone ? 20 : 26), fontWeight: 800, zIndex: 200, pointerEvents: "none", background: isColorLimitedBrowser ? a1 : "linear-gradient(135deg," + a4 + "," + a1 + ")", color: isColorLimitedBrowser ? a1 : undefined, filter: "drop-shadow(0 0 " + (isBig ? 24 : 16) + "px " + a1 + "90)", animation: "toastIn .5s cubic-bezier(.34,1.56,.64,1)", letterSpacing: isBig ? 3 : 1, whiteSpace: "nowrap" }}>{text}</div>);
+  return (<div role="alert" aria-live="polite" className={useSimplifiedRendering ? "" : "grdtxt"} style={{ position: "fixed", top: "13%", left: "50%", transform: "translate(-50%,-50%)", fontSize: isBig ? (isPhone ? 24 : 30) : (isPhone ? 20 : 26), fontWeight: 800, zIndex: 200, pointerEvents: "none", background: useSimplifiedRendering ? a1 : "linear-gradient(135deg," + a4 + "," + a1 + ")", color: useSimplifiedRendering ? a1 : undefined, filter: "drop-shadow(0 0 " + (isBig ? 24 : 16) + "px " + a1 + "90)", animation: "toastIn .5s cubic-bezier(.34,1.56,.64,1)", letterSpacing: isBig ? 3 : 1, whiteSpace: "nowrap" }}>{text}</div>);
 }
 function FP({ pts, t }) { return (<div aria-hidden="true" style={{ position: "fixed", top: "30%", left: "50%", fontSize: 22, fontWeight: 800, color: t.a4, pointerEvents: "none", zIndex: 150, textShadow: "0 0 10px " + t.a4 + "90", animation: "scoreUp 1.1s ease-out forwards" }}>+{pts}</div>) }
 
-function Mdl({ t, S, score, mc, wc, hints, diff, md, next, close, bonus, timed, timeLeft, daily, isTouch, isColorLimitedBrowser }) {
+function Mdl({ t, S, score, mc, wc, hints, diff, md, next, close, bonus, timed, timeLeft, daily, isTouch, useSimplifiedRendering }) {
   const stars = hints === 0 ? 3 : hints <= 2 ? 2 : 1;
   const timeUp = timed && timeLeft <= 0;
   const title = timeUp ? "Time's Up!" : daily ? "Daily Complete!" : "Level Complete!";
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,.75)", display: "flex", alignItems: "center", justifyContent: "center", animation: "fadeIn .3s" }} onClick={e => { if (e.target === e.currentTarget) close() }}>
       <div role="dialog" aria-label={title} style={{ background: t.bg2, border: "1px solid " + t.bd, borderRadius: 18, padding: S.modalPad, textAlign: "center", maxWidth: S.modalW, width: "92%", boxShadow: "0 16px 40px rgba(0,0,0,.5)", animation: "modalPop .4s cubic-bezier(.34,1.56,.64,1)" }}>
-        <div className={isColorLimitedBrowser ? "" : "grdtxt"} style={{ fontSize: 24, fontWeight: 900, background: isColorLimitedBrowser ? (timeUp ? t.a3 : t.a4) : "linear-gradient(135deg," + (timeUp ? t.a3 : t.a4) + "," + (timeUp ? t.a1 : t.a3) + ")", color: isColorLimitedBrowser ? (timeUp ? t.a3 : t.a4) : undefined }}>{title}</div>
+        <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: 24, fontWeight: 900, background: useSimplifiedRendering ? (timeUp ? t.a3 : t.a4) : "linear-gradient(135deg," + (timeUp ? t.a3 : t.a4) + "," + (timeUp ? t.a1 : t.a3) + ")", color: useSimplifiedRendering ? (timeUp ? t.a3 : t.a4) : undefined }}>{title}</div>
         {!timeUp && <div style={{ fontSize: 30, margin: "8px 0" }} aria-label={stars + " out of 3 stars"}>{[1, 2, 3].map(i => (<span key={i} style={{ margin: "0 3px", animation: "starPop .5s cubic-bezier(.34,1.56,.64,1) " + (i * 0.2) + "s forwards", opacity: 0, display: "inline-block" }}>{i <= stars ? "⭐" : "☆"}</span>))}</div>}
         <div style={{ display: "flex", justifyContent: "center", gap: 16, margin: "10px 0", flexWrap: "wrap" }}>
           {[{ n: score, l: "Score" }, { n: mc + "x", l: "Best Combo" }, { n: wc, l: "Words" }, { n: bonus || 0, l: "Bonus" }].map((s, i) => (<div key={i}><div style={{ fontFamily: "monospace", fontSize: 18, fontWeight: 700, color: t.a2 }}>{s.n}</div><div style={{ fontSize: 11, color: CLR.textMuted, letterSpacing: 1 }}>{s.l}</div></div>))}
@@ -1184,13 +1233,15 @@ function Mdl({ t, S, score, mc, wc, hints, diff, md, next, close, bonus, timed, 
   );
 }
 
-function Styles({ t, isColorLimitedBrowser }) {
-  const gradTextFilter = isColorLimitedBrowser ? "none" : "saturate(1.3) brightness(1.05)";
+function Styles({ t, useSimplifiedRendering, cssCapabilities }) {
+  const gradTextFilter = useSimplifiedRendering ? "none" : "saturate(1.3) brightness(1.05)";
   return (
     <style>{`
 *,*::before,*::after{box-sizing:border-box}
 *::-webkit-scrollbar{display:none}
 *:focus-visible{outline:2px solid ${t.a1};outline-offset:2px}
+
+/* Gradient text - with fallback for browsers that don't support background-clip */
 .grdtxt{
   -webkit-background-clip:text!important;
   background-clip:text!important;
@@ -1200,6 +1251,16 @@ function Styles({ t, isColorLimitedBrowser }) {
   -webkit-filter:${gradTextFilter}!important;
   transform:translateZ(0)!important;
   will-change:background!important;
+}
+
+/* Fallback: If background-clip not supported, use solid color */
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
+  .grdtxt {
+    color: ${t.a1}!important;
+    -webkit-text-fill-color: ${t.a1}!important;
+    filter: none!important;
+    -webkit-filter: none!important;
+  }
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}
 @keyframes selPulse{0%,100%{box-shadow:0 0 18px ${t.gl},0 0 5px ${t.a1}80}50%{box-shadow:0 0 30px ${t.gl},0 0 12px ${t.a1}a0}}
