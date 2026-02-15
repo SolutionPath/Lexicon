@@ -831,12 +831,12 @@ function GameInner() {
     if (fall && fallPhase === "set") return (<div key={k} data-r={r} data-c={c} role="gridcell" aria-label={lt} style={{ ...baseS, color: co, background: bg, transform: "translateY(" + fall.offset + "px)", opacity: fall.isNew ? 0 : 1, transition: "none" }}>{lt}</div>);
     if (fall && fallPhase === "go") return (<div key={k} data-r={r} data-c={c} role="gridcell" aria-label={lt} style={{ ...baseS, color: co, background: bg, transform: "translateY(0)", opacity: 1, transition: "transform 0.55s cubic-bezier(0.34,1.56,0.64,1) " + (fall.delay || 0) + "ms, opacity 0.2s ease " + (fall.delay || 0) + "ms" }}>{lt}</div>);
 
-    if (fx.startsWith("wave-")) { const idx = parseInt(fx.split("-")[1], 10); anim = "waveCell .5s cubic-bezier(.34,1.56,.64,1) " + (idx * 70) + "ms both"; bg = "linear-gradient(135deg," + T.a1 + "50," + T.a5 + "40)"; sh = "0 0 28px " + T.a5 + "90"; co = "#fff"; brd = "1px solid " + T.a5 + "60" }
+    if (fx.startsWith("wave-")) { const idx = parseInt(fx.split("-")[1], 10); anim = "waveCell .5s cubic-bezier(.34,1.56,.64,1) " + (idx * 70) + "ms both"; bg = "linear-gradient(135deg," + wa(T.a1) + "50," + wa(T.a5) + "40)"; sh = "0 0 28px " + wa(T.a5) + "90"; co = "#fff"; brd = "1px solid " + wa(T.a5) + "60" }
     else if (fx === "correct") { bg = T.a5 + "50"; sh = "0 0 18px " + T.a5 + "70, inset 0 0 8px " + T.a5 + "30"; co = "#fff"; brd = "1px solid " + T.a5 + "60" }
-    else if (fx.startsWith("bonus-")) { const idx = parseInt(fx.split("-")[1], 10); anim = "bonusPop .4s cubic-bezier(.34,1.56,.64,1) " + (idx * 50) + "ms both"; bg = T.a4 + "40"; sh = "0 0 20px " + T.a4 + "70"; co = "#fff"; brd = "1px solid " + T.a4 + "60" }
-    else if (fx.startsWith("pop-")) { const idx = parseInt(fx.split("-")[1], 10); anim = "popOut .45s ease-in " + (idx * 55) + "ms forwards"; bg = "linear-gradient(135deg," + T.a1 + "80," + T.a5 + "80)"; sh = "0 0 24px " + T.a1 + "90"; co = "#fff" }
+    else if (fx.startsWith("bonus-")) { const idx = parseInt(fx.split("-")[1], 10); anim = "bonusPop .4s cubic-bezier(.34,1.56,.64,1) " + (idx * 50) + "ms both"; bg = wa(T.a4) + "40"; sh = "0 0 20px " + wa(T.a4) + "70"; co = "#fff"; brd = "1px solid " + wa(T.a4) + "60" }
+    else if (fx.startsWith("pop-")) { const idx = parseInt(fx.split("-")[1], 10); anim = "popOut .45s ease-in " + (idx * 55) + "ms forwards"; bg = "linear-gradient(135deg," + wa(T.a1) + "80," + wa(T.a5) + "80)"; sh = "0 0 24px " + wa(T.a1) + "90"; co = "#fff" }
     else if (fx === "bad") { anim = "badShake .45s ease"; bg = "rgba(248,113,113,.18)"; sh = "0 0 16px rgba(248,113,113,.5)"; co = "#fca5a5"; brd = "1px solid rgba(248,113,113,.3)" }
-    else if (iS) { bg = "linear-gradient(135deg," + T.a1 + "55," + T.a3 + "45)"; sh = "0 0 22px " + T.gl; sc = "scale(1.12)"; co = "#fff"; anim = "selPulse 1s ease-in-out infinite"; brd = "1px solid " + T.a1 + "60" }
+    else if (iS) { bg = "linear-gradient(135deg," + wa(T.a1) + "55," + wa(T.a3) + "45)"; sh = "0 0 22px " + T.gl; sc = "scale(1.12)"; co = "#fff"; anim = "selPulse 1s ease-in-out infinite"; brd = "1px solid " + wa(T.a1) + "60" }
     else if (iF) { bg = T.a5 + "22"; co = T.a5; op = 0.75; brd = "1px solid " + T.a5 + "30" }
     else if (iB) { bg = T.a4 + "22"; co = T.a4; op = 0.75; brd = "1px solid " + T.a4 + "30" }
     else if (iH) { bg = T.a4 + "40"; sh = "0 0 28px " + T.a4; co = "#fff"; anim = "hintPulse 1s ease-in-out infinite"; brd = "1px solid " + T.a4 + "50" }
@@ -933,7 +933,7 @@ function GameInner() {
 
   const timerBadge = timed ? (<div role="timer" aria-label={"Time remaining: " + Math.floor(timeLeft / 60) + " minutes " + (timeLeft % 60) + " seconds"} style={{ display: "flex", alignItems: "center", gap: 3, background: timeLeft <= 30 ? "rgba(248,113,113,.15)" : T.bg2 + "cc", border: "1px solid " + (timeLeft <= 30 ? "rgba(248,113,113,.3)" : T.bd), borderRadius: 10, padding: S.badgePad, minHeight: S.badgeH, fontSize: S.badgeFont, animation: timeLeft <= 10 ? "hintPulse 1s ease-in-out infinite" : "none" }}><span aria-hidden="true">{"⏱"}</span><span style={{ fontWeight: 700, color: timeLeft <= 30 ? "#fca5a5" : T.a2, fontFamily: "monospace" }}>{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, "0")}</span></div>) : null;
 
-  const progBar = (<div role="progressbar" aria-valuenow={Math.round(prog)} aria-valuemin={0} aria-valuemax={100} aria-label={"Progress: " + found.size + " of " + words.length + " words found"} style={{ flex: 1, height: 4, background: "rgba(255,255,255,.05)", borderRadius: 3, overflow: "hidden", minWidth: 30 }}><div style={{ height: "100%", width: prog + "%", background: "linear-gradient(90deg," + T.a1 + "," + T.a2 + ")", borderRadius: 3, transition: "width .5s ease", boxShadow: "0 0 6px " + T.a1 + "35" }} /></div>);
+  const progBar = (<div role="progressbar" aria-valuenow={Math.round(prog)} aria-valuemin={0} aria-valuemax={100} aria-label={"Progress: " + found.size + " of " + words.length + " words found"} style={{ flex: 1, height: 4, background: "rgba(255,255,255,.05)", borderRadius: 3, overflow: "hidden", minWidth: 30 }}><div style={{ height: "100%", width: prog + "%", background: "linear-gradient(90deg," + wa(T.a1) + "," + wa(T.a2) + ")", borderRadius: 3, transition: "width .5s ease", boxShadow: "0 0 6px " + wa(T.a1) + "35" }} /></div>);
 
   const xpBar = (
     <div style={{ width: "100%", maxWidth: 200 }}>
@@ -942,7 +942,7 @@ function GameInner() {
         <span style={{ fontSize: 11, color: CLR.textMuted, fontFamily: "monospace" }}>{xp}/{xpNeeded}</span>
       </div>
       <div role="progressbar" aria-valuenow={xp} aria-valuemax={xpNeeded} style={{ height: 4, background: "rgba(255,255,255,.05)", borderRadius: 3, overflow: "hidden" }}>
-        <div style={{ height: "100%", width: xpProg + "%", background: "linear-gradient(90deg," + T.a4 + "," + T.a3 + ")", borderRadius: 3, transition: "width .5s ease", boxShadow: xpAnim ? "0 0 12px " + T.a4 : "none" }} />
+        <div style={{ height: "100%", width: xpProg + "%", background: "linear-gradient(90deg," + wa(T.a4) + "," + wa(T.a3) + ")", borderRadius: 3, transition: "width .5s ease", boxShadow: xpAnim ? "0 0 12px " + T.a4 : "none" }} />
       </div>
     </div>
   );
@@ -1008,7 +1008,7 @@ function GameInner() {
           {/* Top spacer */}
           <div style={{ flex: 1, minHeight: 8 }} />
           {/* Branding block */}
-          <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: S.headingFont, fontWeight: 900, background: useSimplifiedRendering ? T.a1 : "linear-gradient(135deg," + T.a1 + "," + T.a3 + "," + T.a2 + ")", color: useSimplifiedRendering ? T.a1 : undefined, letterSpacing: 5, lineHeight: 1 }}>LEXICON</div>
+          <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: S.headingFont, fontWeight: 900, background: useSimplifiedRendering ? wa(T.a1) : "linear-gradient(135deg," + wa(T.a1) + "," + wa(T.a3) + "," + wa(T.a2) + ")", color: useSimplifiedRendering ? wa(T.a1) : undefined, letterSpacing: 5, lineHeight: 1 }}>LEXICON</div>
           <div style={{ fontSize: 11, color: CLR.textMuted, letterSpacing: 6, marginTop: 3 }}>WORD SEARCH</div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 6, width: isPhone ? "65%" : "50%" }}>
             <div style={{ flex: 1 }}>
@@ -1017,14 +1017,14 @@ function GameInner() {
                 <span style={{ fontSize: 11, color: CLR.textMuted, fontFamily: "monospace" }}>{xp}/{xpNeeded} XP</span>
               </div>
               <div role="progressbar" aria-valuenow={xp} aria-valuemax={xpNeeded} style={{ height: 3, background: "rgba(255,255,255,.05)", borderRadius: 3, overflow: "hidden" }}>
-                <div style={{ height: "100%", width: xpProg + "%", background: "linear-gradient(90deg," + T.a4 + "," + T.a3 + ")", borderRadius: 3, transition: "width .5s ease" }} />
+                <div style={{ height: "100%", width: xpProg + "%", background: "linear-gradient(90deg," + wa(T.a4) + "," + wa(T.a3) + ")", borderRadius: 3, transition: "width .5s ease" }} />
               </div>
             </div>
           </div>
           {/* Spacer between branding and options */}
           <div style={{ flex: 0.6, minHeight: 6 }} />
           {/* Daily Challenge */}
-          <button onClick={() => { if (!dailyDone) start(2, md, ti, true) }} aria-label="Daily Challenge" style={{ width: "100%", padding: "8px 14px", borderRadius: 10, background: dailyDone ? "rgba(255,255,255,.03)" : "linear-gradient(135deg," + T.a4 + "18," + T.a3 + "12)", border: "1px solid " + (dailyDone ? CLR.textDim : T.a4 + "40"), cursor: dailyDone ? "default" : "pointer", display: "flex", alignItems: "center", gap: 10, minHeight: 44, fontFamily: "inherit", outline: "none", color: "inherit", marginBottom: 6 }}>
+          <button onClick={() => { if (!dailyDone) start(2, md, ti, true) }} aria-label="Daily Challenge" style={{ width: "100%", padding: "8px 14px", borderRadius: 10, background: dailyDone ? "rgba(255,255,255,.03)" : "linear-gradient(135deg," + wa(T.a4) + "18," + wa(T.a3) + "12)", border: "1px solid " + (dailyDone ? CLR.textDim : wa(T.a4) + "40"), cursor: dailyDone ? "default" : "pointer", display: "flex", alignItems: "center", gap: 10, minHeight: 44, fontFamily: "inherit", outline: "none", color: "inherit", marginBottom: 6 }}>
             <span style={{ fontSize: 20 }} aria-hidden="true">{dailyDone ? "✅" : "📅"}</span>
             <div style={{ flex: 1, textAlign: "left" }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: dailyDone ? CLR.textMuted : T.a4 }}>Daily Challenge</div>
@@ -1052,7 +1052,7 @@ function GameInner() {
           {/* Theme + controls row */}
           <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", justifyContent: "center", flexWrap: "wrap", marginBottom: 4 }}>
             {TH.map((t, i) => (
-              <button key={t.n} onClick={() => setTi(i)} role="radio" aria-checked={ti === i} aria-label={t.n} style={{ width: 34, height: 34, borderRadius: 8, border: "2px solid " + (ti === i ? "#fff" : "transparent"), background: "linear-gradient(135deg," + t.a1 + "," + t.a2 + ")", cursor: "pointer", outline: "none", padding: 0, flexShrink: 0 }} />
+              <button key={t.n} onClick={() => setTi(i)} role="radio" aria-checked={ti === i} aria-label={t.n} style={{ width: 34, height: 34, borderRadius: 8, border: "2px solid " + (ti === i ? "#fff" : "transparent"), background: "linear-gradient(135deg," + wa(t.a1) + "," + wa(t.a2) + ")", cursor: "pointer", outline: "none", padding: 0, flexShrink: 0 }} />
             ))}
             <div style={{ width: 1, height: 18, background: CLR.textDim, flexShrink: 0 }} />
             <button onClick={() => setShowStats(true)} aria-label="Stats" style={{ minWidth: 34, minHeight: 34, borderRadius: 8, border: "1px solid " + T.bd, background: T.bg2 + "cc", color: CLR.textSoft, fontSize: 13, cursor: "pointer", fontFamily: "inherit", outline: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>📊</button>
@@ -1061,7 +1061,7 @@ function GameInner() {
           {/* Spacer before play */}
           <div style={{ flex: 0.8, minHeight: 8 }} />
           {/* PLAY */}
-          <button onClick={() => start(di, md, ti)} style={{ padding: "14px 52px", minHeight: 48, borderRadius: 12, background: "linear-gradient(135deg," + T.a1 + "," + T.a2 + ")", color: T.bg, fontSize: 16, fontWeight: 800, cursor: "pointer", boxShadow: "0 4px 20px " + T.a1 + "50", letterSpacing: 1, textAlign: "center", border: "none", fontFamily: "inherit", outline: "none", flexShrink: 0 }}>PLAY</button>
+          <button onClick={() => start(di, md, ti)} style={{ padding: "14px 52px", minHeight: 48, borderRadius: 12, background: "linear-gradient(135deg," + wa(T.a1) + "," + wa(T.a2) + ")", color: T.bg, fontSize: 16, fontWeight: 800, cursor: "pointer", boxShadow: "0 4px 20px " + wa(T.a1) + "50", letterSpacing: 1, textAlign: "center", border: "none", fontFamily: "inherit", outline: "none", flexShrink: 0 }}>PLAY</button>
           {/* Bottom spacer */}
           <div style={{ flex: 0.5, minHeight: 8 }} />
         </div>
@@ -1073,7 +1073,7 @@ function GameInner() {
   // ═══════════════════ GAME OVERLAYS ═══════════════════
   const overlays = (<>{glowOverlay}{flashOverlay}{confettiEl}{catBanner}{achvEl}{statsPanel}</>);
   const toastEls = (<>{toast && <Toast t={T} text={toast} isPhone={isPhone} useSimplifiedRendering={useSimplifiedRendering} isColorLimitedBrowser={isColorLimitedBrowser} />}{fPts != null && <FP pts={fPts} t={T} />}</>);
-  const modalEl = modal ? <Mdl t={T} S={S} score={score} mc={mcRef.current} wc={words.length} hints={hints} diff={diff} md={md} next={nextLvl} close={() => setModal(false)} bonus={bonusWords.size} timed={timed} timeLeft={timeLeft} daily={daily} isTouch={isTouch} useSimplifiedRendering={useSimplifiedRendering} /> : null;
+  const modalEl = modal ? <Mdl t={T} S={S} score={score} mc={mcRef.current} wc={words.length} hints={hints} diff={diff} md={md} next={nextLvl} close={() => setModal(false)} bonus={bonusWords.size} timed={timed} timeLeft={timeLeft} daily={daily} isTouch={isTouch} useSimplifiedRendering={useSimplifiedRendering} isColorLimitedBrowser={isColorLimitedBrowser} /> : null;
 
   // ═══════════════════ DESKTOP 3-COLUMN ═══════════════════
   if (isDesktop) {
@@ -1085,7 +1085,7 @@ function GameInner() {
           <div style={{ width: S.sideW, display: "flex", flexDirection: "column", gap: S.sectionGap, paddingTop: 6, flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {menuBtn("☰", "Menu", () => setMenu(true))}
-              <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: 18, fontWeight: 900, background: useSimplifiedRendering ? T.a1 : "linear-gradient(135deg," + T.a1 + "," + T.a3 + "," + T.a2 + ")", color: useSimplifiedRendering ? T.a1 : undefined, letterSpacing: 2 }}>LEXICON</div>
+              <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: 18, fontWeight: 900, background: useSimplifiedRendering ? T.a1 : "linear-gradient(135deg," + wa(T.a1) + "," + wa(T.a3) + "," + wa(T.a2) + ")", color: useSimplifiedRendering ? T.a1 : undefined, letterSpacing: 2 }}>LEXICON</div>
               {daily && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, background: T.a4 + "20", color: T.a4, fontWeight: 700 }}>DAILY</span>}
             </div>
             {xpBar}
@@ -1140,7 +1140,7 @@ function GameInner() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0", flexShrink: 0 }}>
           <button onClick={() => setSoundOn(!soundOn)} aria-label={soundOn ? "Mute" : "Unmute"} style={{ minWidth: 36, minHeight: 36, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", color: CLR.textMuted, fontSize: 16, cursor: "pointer", padding: 0 }}>{soundOn ? "🔊" : "🔇"}</button>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: 16, fontWeight: 900, background: useSimplifiedRendering ? T.a1 : "linear-gradient(135deg," + T.a1 + "," + T.a3 + "," + T.a2 + ")", color: useSimplifiedRendering ? T.a1 : undefined, letterSpacing: 3 }}>LEXICON</div>
+            <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: 16, fontWeight: 900, background: useSimplifiedRendering ? T.a1 : "linear-gradient(135deg," + wa(T.a1) + "," + wa(T.a3) + "," + wa(T.a2) + ")", color: useSimplifiedRendering ? T.a1 : undefined, letterSpacing: 3 }}>LEXICON</div>
             {daily && <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 5, background: T.a4 + "20", color: T.a4, fontWeight: 700 }}>DAILY</span>}
           </div>
           {menuBtn("☰", "Menu", () => setMenu(true))}
@@ -1214,20 +1214,21 @@ function Toast({ t, text, isPhone, useSimplifiedRendering, isColorLimitedBrowser
 }
 function FP({ pts, t }) { return (<div aria-hidden="true" style={{ position: "fixed", top: "30%", left: "50%", fontSize: 22, fontWeight: 800, color: t.a4, pointerEvents: "none", zIndex: 150, textShadow: "0 0 10px " + t.a4 + "90", animation: "scoreUp 1.1s ease-out forwards" }}>+{pts}</div>) }
 
-function Mdl({ t, S, score, mc, wc, hints, diff, md, next, close, bonus, timed, timeLeft, daily, isTouch, useSimplifiedRendering }) {
+function Mdl({ t, S, score, mc, wc, hints, diff, md, next, close, bonus, timed, timeLeft, daily, isTouch, useSimplifiedRendering, isColorLimitedBrowser }) {
   const stars = hints === 0 ? 3 : hints <= 2 ? 2 : 1;
   const timeUp = timed && timeLeft <= 0;
   const title = timeUp ? "Time's Up!" : daily ? "Daily Complete!" : "Level Complete!";
+  const boost = (hex) => isColorLimitedBrowser ? boostHex(hex) : hex;
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,.75)", display: "flex", alignItems: "center", justifyContent: "center", animation: "fadeIn .3s" }} onClick={e => { if (e.target === e.currentTarget) close() }}>
       <div role="dialog" aria-label={title} style={{ background: t.bg2, border: "1px solid " + t.bd, borderRadius: 18, padding: S.modalPad, textAlign: "center", maxWidth: S.modalW, width: "92%", boxShadow: "0 16px 40px rgba(0,0,0,.5)", animation: "modalPop .4s cubic-bezier(.34,1.56,.64,1)" }}>
-        <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: 24, fontWeight: 900, background: useSimplifiedRendering ? (timeUp ? t.a3 : t.a4) : "linear-gradient(135deg," + (timeUp ? t.a3 : t.a4) + "," + (timeUp ? t.a1 : t.a3) + ")", color: useSimplifiedRendering ? (timeUp ? t.a3 : t.a4) : undefined }}>{title}</div>
+        <div className={useSimplifiedRendering ? "" : "grdtxt"} style={{ fontSize: 24, fontWeight: 900, background: useSimplifiedRendering ? boost(timeUp ? t.a3 : t.a4) : "linear-gradient(135deg," + boost(timeUp ? t.a3 : t.a4) + "," + boost(timeUp ? t.a1 : t.a3) + ")", color: useSimplifiedRendering ? boost(timeUp ? t.a3 : t.a4) : undefined }}>{title}</div>
         {!timeUp && <div style={{ fontSize: 30, margin: "8px 0" }} aria-label={stars + " out of 3 stars"}>{[1, 2, 3].map(i => (<span key={i} style={{ margin: "0 3px", animation: "starPop .5s cubic-bezier(.34,1.56,.64,1) " + (i * 0.2) + "s forwards", opacity: 0, display: "inline-block" }}>{i <= stars ? "⭐" : "☆"}</span>))}</div>}
         <div style={{ display: "flex", justifyContent: "center", gap: 16, margin: "10px 0", flexWrap: "wrap" }}>
           {[{ n: score, l: "Score" }, { n: mc + "x", l: "Best Combo" }, { n: wc, l: "Words" }, { n: bonus || 0, l: "Bonus" }].map((s, i) => (<div key={i}><div style={{ fontFamily: "monospace", fontSize: 18, fontWeight: 700, color: t.a2 }}>{s.n}</div><div style={{ fontSize: 11, color: CLR.textMuted, letterSpacing: 1 }}>{s.l}</div></div>))}
         </div>
         <div style={{ fontSize: 12, color: CLR.textMuted, margin: "4px 0" }}>{diff.l} · {md === "cascade" ? "Cascade" : "Classic"}{timed ? " · Timed" : ""}</div>
-        <button onClick={next} style={{ display: "inline-block", fontSize: 15, fontWeight: 700, padding: "12px 28px", minHeight: isTouch ? 48 : 44, borderRadius: 12, background: "linear-gradient(135deg," + t.a1 + "," + t.a2 + ")", color: t.bg, cursor: "pointer", marginTop: 10, boxShadow: "0 4px 14px " + t.a1 + "40", border: "none", fontFamily: "inherit" }}>{timeUp ? "Try Again ↻" : "Next Level ➞"}</button>
+        <button onClick={next} style={{ display: "inline-block", fontSize: 15, fontWeight: 700, padding: "12px 28px", minHeight: isTouch ? 48 : 44, borderRadius: 12, background: "linear-gradient(135deg," + wa(t.a1) + "," + wa(t.a2) + ")", color: t.bg, cursor: "pointer", marginTop: 10, boxShadow: "0 4px 14px " + t.a1 + "40", border: "none", fontFamily: "inherit" }}>{timeUp ? "Try Again ↻" : "Next Level ➞"}</button>
       </div>
     </div>
   );
