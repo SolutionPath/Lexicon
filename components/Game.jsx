@@ -425,25 +425,11 @@ function GameInner() {
   // - All WebViews (WhatsApp, Facebook, Instagram, Twitter, LinkedIn, etc.)
   // - Samsung Internet
   // - Other in-app browsers
+  // Read simplified rendering flag from ThemeScript (set via CSS.supports, NO UA sniffing)
   const isColorLimitedBrowser = useMemo(() => {
     try {
-      if (typeof navigator === "undefined") return false;
-      const ua = navigator.userAgent || "";
-      
-      // Known problematic browsers
-      const problematicBrowsers = [
-        /WhatsApp/i,           // WhatsApp WebView
-        /FBAN|FBAV/i,          // Facebook in-app browser
-        /Instagram/i,          // Instagram in-app browser
-        /Twitter/i,            // Twitter in-app browser
-        /Line/i,               // Line in-app browser
-        /SamsungBrowser/i,     // Samsung Internet
-        /wv\)/i,               // Generic Android WebView indicator
-        /FB_IAB/i,             // Facebook In-App Browser
-        /LinkedIn/i,           // LinkedIn in-app browser
-      ];
-      
-      return problematicBrowsers.some(regex => regex.test(ua));
+      if (typeof document === "undefined") return false;
+      return document.documentElement.getAttribute('data-simplified-rendering') === 'true';
     } catch {
       return false;
     }
