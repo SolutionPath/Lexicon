@@ -188,10 +188,23 @@ const hexToRgba = (hex, alpha = 1) => {
   }
 };
 
-const pick = d => {
+const pick = (d, level = 1) => {
+  // Progressive word length based on level and difficulty
+  // Starts easier, gradually increases complexity
+  const difficultyIndex = DIFFS.findIndex(diff => diff.k === d.k);
+  
+  // Base max length starts lower for easier difficulties
+  const baseMaxLength = 3 + difficultyIndex; // Easy: 3, Medium: 4, Hard: 5, Expert: 6, Master: 7
+  
+  // Progressive increase based on level (slower for easier difficulties)
+  const levelBonus = Math.floor((level - 1) / (3 - difficultyIndex * 0.3)); // Slower progression for easy
+  
+  // Max word length = base + level bonus, capped at grid size
+  const maxWordLength = Math.min(baseMaxLength + levelBonus, d.gs);
+  
   let p = [];
   d.tiers.forEach(t => p.push(...DB[t].map(e => e.w)));
-  return shuf([...new Set(p)].filter(w => w.length <= d.gs)).slice(0, d.wc);
+  return shuf([...new Set(p)].filter(w => w.length <= maxWordLength)).slice(0, d.wc);
 };
 const dailyPick = () => {
   const d = DIFFS[2], rng = seededRNG(getDaySeed());
@@ -625,7 +638,7 @@ function GameInner() {
 
   const start = useCallback((dI, m, tI, isDaily) => {
     const d = DIFFS[isDaily ? 2 : (dI !== undefined ? dI : di)];
-    const ws = isDaily ? dailyPick() : pick(d);
+    const ws = isDaily ? dailyPick() : pick(d, level);
     const res = gen(d, ws);
     setGrid(res.g); setGs(d.gs); setWords(res.ws); setPlaced(res.pl);
     setFound(new Set()); setSel([]); setCombo(0); setHints(0); setHintCells(new Set());
@@ -637,7 +650,7 @@ function GameInner() {
     if (m === "timed" || timed) { setTimeLeft(d.wc * 30); setTimerActive(true) } else { setTimerActive(false); setTimeLeft(0) }
     lfRef.current = 0; mcRef.current = 0; iRef.current = false; sRef.current = [];
     if (!isDaily && dI !== undefined) setDi(dI); if (m && m !== "timed") setMd(m); if (tI !== undefined) setTi(tI);
-  }, [di, timed]);
+  }, [di, timed, level]);
 
   // ── TOUCH/MOUSE ──
   const getCell = (x, y) => { const el = document.elementFromPoint(x, y); if (el?.dataset?.r !== undefined) return { r: +el.dataset.r, c: +el.dataset.c }; return null };
