@@ -19,6 +19,11 @@ const config: Config = {
           dark: 'rgba(0, 0, 0, 0.3)',
         },
       },
+      backgroundImage: {
+        'gradient-brand': 'var(--gradient-primary)',
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'gradient-glow': 'radial-gradient(circle at center, var(--palette-glow) 0%, transparent 70%)',
+      },
     },
   },
   plugins: [require('tailwindcss-safe-area')],

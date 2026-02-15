@@ -33,3 +33,29 @@ body {
     color-scheme: light dark;
   }
 }
+
+/* ═══ REDUCED EFFECTS MODE ═══ */
+/* Fallback for low-end devices, reduced motion, or simplified rendering */
+.reduced-effects,
+[data-simplified-rendering="true"],
+@media (prefers-reduced-motion: reduce) {
+  /* Disable blur effects */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  
+  /* Simplify gradients to solid colors */
+  background-image: none !important;
+  
+  /* Disable animations */
+  animation: none !important;
+  transition: none !important;
+  
+  /* Fallback to primary accent color */
+  background-color: var(--color-primary) !important;
+}
+
+/* Allow specific elements to opt-in to animations even in reduced mode */
+.reduced-effects-exempt {
+  animation: revert !important;
+  transition: revert !important;
+}
