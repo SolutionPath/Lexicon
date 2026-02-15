@@ -1,5 +1,16 @@
+/* Import Lexicon theme system */
+@import '../themes/index.css';
+
 :root {
   color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--surface-app);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 @media (prefers-color-scheme: dark) {

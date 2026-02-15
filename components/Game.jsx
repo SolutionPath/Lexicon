@@ -54,7 +54,24 @@ const xpForLevel = (lv) => Math.floor(80 * Math.pow(1.35, lv - 1));
 class ErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { error: null, info: null }; }
   static getDerivedStateFromError(error) { return { error }; }
-  componentDidCatch(error, info) { this.setState({ info }); }
+  componentDidCatch(error, info) { 
+    this.setState({ info });
+    // Log diagnostic information to help debug minified errors
+    console.error("Lexicon ErrorBoundary caught error:", error);
+    console.error("Component stack:", info?.componentStack);
+    console.error("Error stack:", error?.stack);
+    // Log initialization state snapshot
+    try {
+      console.error("Init snapshot:", {
+        USE_CSS_COLORS: typeof window !== 'undefined' ? window.USE_CSS_COLORS : 'undefined',
+        hasDocument: typeof document !== 'undefined',
+        hasWindow: typeof window !== 'undefined',
+        userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'undefined'
+      });
+    } catch (e) {
+      console.error("Failed to capture init snapshot:", e);
+    }
+  }
   render() {
     if (this.state.error) {
       return (
@@ -102,9 +119,15 @@ const DB = {
 // SETUP
 // ══════════════════════════════════════════════════════════
 const ALL_COUNT = Object.values(DB).reduce((s, a) => s + a.length, 0);
-const DEFS = {}; const CATS = {};
-Object.values(DB).flat().forEach(e => { DEFS[e.w] = e.d; CATS[e.w] = e.cat; });
-const ALL_WORDS = new Set(Object.keys(DEFS));
+
+// Initialize dictionaries in IIFE to avoid TDZ issues during bundling
+const { DEFS, CATS, ALL_WORDS } = (() => {
+  const defs = {};
+  const cats = {};
+  Object.values(DB).flat().forEach(e => { defs[e.w] = e.d; cats[e.w] = e.cat; });
+  const allWords = new Set(Object.keys(defs));
+  return { DEFS: defs, CATS: cats, ALL_WORDS: allWords };
+})();
 
 // Extended validation dictionary — common English words for bonus detection (no definitions needed)
 const _BW = "ACE|ACT|ADD|AGE|AGO|AID|AIM|AIR|ALL|AND|ANY|ARE|ARK|ART|ASK|ATE|AWE|BAD|BAN|BAR|BIG|BIT|BOW|BOY|BUS|BUT|BUY|CAB|CAM|CAP|CAR|COP|COT|CRY|CUB|CUT|DAB|DAD|DAM|DAY|DID|DIG|DIM|DIP|DOC|DOT|DRY|DUB|DUD|DUE|DUG|DUO|EAT|END|ERA|EVE|FAD|FAR|FAT|FAX|FED|FEE|FEW|FIT|FIX|FOR|FRY|FUN|GAB|GAG|GAL|GAS|GET|GIG|GIN|GOB|GOD|GOT|GUN|GUT|GUY|GYM|HAD|HAS|HER|HEW|HID|HIM|HIS|HIT|HOB|HOD|HOP|HOT|HOW|HUB|HUG|HUM|HUT|IRE|IRK|ITS|JAB|JAG|JIG|JOB|JOG|JOT|JOY|JUG|JUT|KEG|KEN|KID|KIN|LAB|LAD|LAG|LAP|LAW|LAX|LAY|LED|LET|LIT|LOB|LOT|LOW|LUG|MAD|MAN|MAR|MAT|MAW|MAY|MEN|MET|MIX|MOB|MOM|MOP|MOW|NAB|NAG|NAP|NEW|NIL|NIT|NOD|NOR|NOT|NOW|OAR|ODD|ODE|OFF|OFT|OLD|ONE|OPT|OUR|OUT|OWE|OWN|PAD|PAL|PAR|PAT|PAW|PAY|PEG|PEP|PER|PET|PEW|PLY|POD|POP|PRY|PUB|PUG|PUN|PUT|RAG|RAN|RAP|RAW|RAY|RED|REF|RIG|RIM|RIP|ROB|ROD|ROT|ROW|RUB|RUN|RUT|SAD|SAG|SAT|SAW|SAY|SET|SEW|SHE|SHY|SIN|SIP|SIS|SIT|SIX|SKI|SLY|SOB|SOD|SON|SOT|SOW|SOY|SPA|SPY|STY|SUB|SUM|SUP|TAB|TAD|TAP|TAR|TAT|TAX|THE|TIE|TIP|TON|TOO|TOW|TOY|TRY|TUB|TUG|TWO|URN|USE|VAT|VET|VEX|VIA|VIE|VOW|WAD|WAR|WAS|WAY|WEB|WED|WET|WHO|WHY|WIG|WIN|WIT|WOE|WOK|WON|WOO|WOW|YAM|YAP|YAW|YEA|YES|YET|YEW|YOU|ZAP|ZIP|ZIT|ZOO|ABLE|ACHE|ACID|ACRE|AGED|AIDE|ALLY|ALSO|ARCH|AREA|ARMY|ATOM|AUTO|AVID|AWAY|AXLE|BACK|BAIT|BAKE|BALD|BALE|BALL|BAND|BANE|BANG|BANK|BARE|BARK|BARN|BASE|BATH|BEAD|BEAK|BEAM|BEAN|BEAR|BEAT|BEEF|BEEN|BEER|BELL|BELT|BEND|BENT|BEST|BIAS|BILE|BILL|BIND|BIRD|BITE|BLEW|BLOW|BLUE|BLUR|BOAT|BODY|BOLD|BOLT|BOMB|BOND|BONE|BOOK|BOOM|BOOT|BORE|BORN|BOSS|BOTH|BOUT|BOWL|BRED|BREW|BULK|BULL|BUMP|BURN|BURY|BUSH|BUST|BUSY|BUZZ|CAFE|CAGE|CAKE|CALF|CALL|CALM|CAME|CAMP|CAPE|CARD|CARE|CART|CASE|CASH|CAST|CAVE|CELL|CHAT|CHEF|CHIN|CHIP|CHOP|CITY|CLAD|CLAM|CLAN|CLAP|CLAW|CLAY|CLIP|CLOG|CLUB|CLUE|COAL|COAT|CODE|COIL|COIN|COLD|COLT|COMB|COME|CONE|COOK|COOL|COPE|COPY|CORD|CORE|CORK|CORN|COST|COZY|CRAB|CREW|CROP|CROW|CUBE|CULT|CURB|CURE|CURL|CUTE|DALE|DAME|DAMP|DARE|DARK|DARN|DART|DASH|DATA|DATE|DAWN|DEAD|DEAF|DEAL|DEAR|DEBT|DECK|DEED|DEEM|DEEP|DEER|DENT|DENY|DESK|DIAL|DICE|DIET|DIME|DINE|DIRE|DIRT|DISC|DISH|DOCK|DOES|DOME|DONE|DOOM|DOOR|DOSE|DOVE|DOWN|DOZE|DRAB|DRAG|DRAW|DREW|DRIP|DROP|DRUM|DUAL|DUCK|DUEL|DUET|DUKE|DULL|DUMB|DUMP|DUNE|DUNK|DUSK|DUST|DUTY|EACH|EASE|EAST|EASY|EDGE|EDIT|ELSE|EMIT|ENVY|EPIC|EVEN|EVER|EVIL|EXAM|FACE|FACT|FADE|FAIL|FAIR|FAKE|FALL|FAME|FANG|FARE|FARM|FAST|FATE|FAWN|FEAR|FEAT|FEED|FEEL|FELL|FELT|FERN|FILE|FILL|FILM|FIND|FINE|FIRE|FIRM|FISH|FIST|FLAG|FLAP|FLAT|FLAW|FLEA|FLED|FLEW|FLEX|FLIP|FLIT|FLOG|FLOW|FOAL|FOAM|FOIL|FOLD|FOLK|FOND|FONT|FOOD|FOOL|FOOT|FORD|FORE|FORK|FORM|FORT|FOUL|FOUR|FOWL|FREE|FROM|FROG|FUEL|FULL|FUME|FUND|FURY|FUSE|FUSS|GAIT|GALE|GALL|GAME|GANG|GAPE|GARB|GATE|GAVE|GAZE|GEAR|GENE|GIFT|GILD|GILT|GIRL|GIST|GIVE|GLAD|GLEN|GLIB|GLOB|GLOW|GLUE|GLUM|GLUT|GNAT|GNAW|GOAD|GOAL|GOAT|GOES|GOLD|GOLF|GONE|GOOD|GORE|GORY|GOWN|GRAB|GRAM|GRAY|GREW|GREY|GRID|GRIM|GRIN|GRIP|GRIT|GROW|GULF|GULL|GUST|HACK|HAIL|HAIR|HALE|HALF|HALL|HALT|HAND|HANG|HARE|HARM|HARP|HAZE|HAZY|HEAD|HEAL|HEAP|HEAR|HEAT|HEED|HEEL|HEIR|HELD|HELP|HERB|HERD|HERE|HERO|HIDE|HIGH|HIKE|HILL|HILT|HIND|HINT|HIRE|HISS|HIVE|HOAX|HOLD|HOLE|HOME|HONE|HOOD|HOOK|HOOP|HOPE|HORN|HOSE|HOST|HOUR|HOWL|HUGE|HULL|HUMP|HUNG|HUNT|HURL|HURT|HUSH|HYMN|ICON|IDEA|IDLE|INCH|INTO|IRON|ISLE|ITCH|ITEM|JACK|JADE|JAIL|JAZZ|JEAN|JEER|JERK|JEST|JILT|JIVE|JOIN|JOKE|JOLT|JUDO|JUMP|JURY|JUST|KEEN|KEEP|KELP|KEPT|KICK|KILL|KILT|KIND|KING|KINK|KISS|KITE|KNEE|KNEW|KNIT|KNOB|KNOT|KNOW|LACE|LACK|LACY|LAID|LAIR|LAKE|LAMB|LAME|LAMP|LAND|LANE|LARD|LARK|LASH|LASS|LAST|LATE|LAWN|LEAD|LEAF|LEAK|LEAN|LEAP|LEFT|LEND|LENS|LESS|LIAR|LICE|LICK|LIED|LIEU|LIFE|LIFT|LIKE|LILY|LIMB|LIME|LIMP|LINE|LINK|LINT|LION|LIST|LIVE|LOAD|LOAF|LOAM|LOAN|LOBE|LOCK|LOFT|LONE|LONG|LOOK|LOOM|LOOP|LOOT|LORD|LORE|LOSE|LOSS|LOST|LOUD|LOVE|LUCK|LULL|LUMP|LUNG|LURE|LURK|LUSH|LUST|MACE|MADE|MAID|MAIL|MAIN|MAKE|MALE|MALL|MALT|MANE|MANY|MARE|MARK|MASH|MASK|MASS|MAST|MATE|MAZE|MEAL|MEAN|MEAT|MEET|MELD|MELT|MEMO|MEND|MENU|MERE|MESH|MESS|MICE|MILD|MILE|MILK|MILL|MIME|MIND|MINE|MINT|MIRE|MISS|MIST|MITE|MITT|MOAN|MOAT|MOCK|MODE|MOLD|MOLE|MOLT|MONK|MOOD|MOON|MOOR|MORE|MOSS|MOST|MOTH|MOVE|MUCH|MUCK|MULE|MULL|MUSE|MUSH|MUST|MUTE|MYTH|NAIL|NAME|NAPE|NAVE|NAVY|NEAR|NEAT|NECK|NEED|NEST|NEWS|NEXT|NICE|NICK|NINE|NODE|NONE|NOON|NORM|NOSE|NOTE|NOUN|NUDE|NULL|NUMB|OATH|OBEY|ODDS|ODOR|ONCE|ONLY|ONTO|OOZE|OPAL|OPEN|ORAL|ORCA|OVEN|OVER|PACE|PACK|PACT|PAGE|PAID|PAIL|PAIN|PAIR|PALE|PALM|PANE|PANG|PANT|PARE|PARK|PART|PASS|PAST|PATH|PAVE|PEAK|PEAL|PEAR|PEAT|PECK|PEEL|PEER|PELT|PERK|PEST|PICK|PIER|PIKE|PILE|PINE|PINK|PINT|PIPE|PLAN|PLAY|PLEA|PLOD|PLOT|PLOW|PLOY|PLUG|PLUM|PLUS|POEM|POET|POKE|POLE|POLL|POLO|POMP|POND|PONY|POOL|POOR|POPE|PORE|PORK|PORT|POSE|POST|POUR|POUT|PRAY|PREY|PROD|PROP|PROW|PUFF|PULL|PULP|PUMP|PUNK|PURE|PUSH|QUIT|QUIZ|RACE|RACK|RAFT|RAGE|RAID|RAIL|RAIN|RAKE|RAMP|RANG|RANK|RANT|RASH|RATE|RAVE|READ|REAL|REAP|REAR|REED|REEF|REEL|REIN|RELY|RENT|REST|RICE|RICH|RIDE|RIFT|RIND|RING|RINK|RIOT|RISE|RISK|RITE|ROAD|ROAM|ROAR|ROBE|ROCK|RODE|ROLE|ROLL|ROOF|ROOM|ROOT|ROPE|ROSE|ROSY|ROVE|RUDE|RUIN|RULE|RUMP|RUNG|RUSE|RUSH|RUST|SAFE|SAGA|SAGE|SAID|SAIL|SAKE|SALE|SALT|SAME|SAND|SANE|SANG|SANK|SAVE|SCAB|SCAM|SCAN|SCAR|SEAL|SEAM|SEAR|SEAT|SECT|SEED|SEEK|SEEM|SEEN|SEEP|SELF|SELL|SEND|SENT|SHAM|SHED|SHIN|SHIP|SHOE|SHOP|SHOT|SHOW|SHUT|SICK|SIDE|SIFT|SIGH|SIGN|SILK|SILL|SILO|SILT|SING|SINK|SIRE|SIZE|SKID|SKIM|SKIN|SKIP|SKIT|SLAB|SLAG|SLAM|SLAP|SLAT|SLAW|SLAY|SLED|SLEW|SLID|SLIM|SLIT|SLOB|SLOP|SLOT|SLOW|SLUG|SLUM|SNAP|SNAG|SNIP|SNOB|SNOW|SNUB|SNUG|SOAK|SOAP|SOAR|SOCK|SODA|SOFA|SOFT|SOIL|SOLD|SOLE|SOLO|SOME|SONG|SOON|SOOT|SORE|SORT|SOUL|SOUP|SOUR|SPAN|SPAR|SPEC|SPED|SPIN|SPIT|SPOT|SPUD|SPUR|STAB|STAG|STAR|STAY|STEM|STEP|STEW|STIR|STOP|STOW|STUB|STUD|STUN|SUCH|SUIT|SULK|SUNG|SUNK|SURE|SURF|SWAN|SWAP|SWIM|TACK|TACT|TAIL|TAKE|TALE|TALK|TALL|TAME|TANK|TAPE|TARN|TART|TASK|TAXI|TEAK|TEAL|TEAM|TEAR|TEEN|TELL|TEND|TENT|TERM|TERN|TEST|TEXT|THAN|THAT|THAW|THEM|THEN|THEY|THIN|THIS|THUS|TICK|TIDE|TIDY|TIED|TIER|TILE|TILL|TILT|TIME|TINT|TINY|TIRE|TOAD|TOIL|TOLD|TOLL|TOMB|TONE|TOOK|TOOL|TOPS|TORE|TORN|TOSS|TOUR|TOWN|TRAP|TRAY|TREE|TREK|TRIM|TRIO|TRIP|TROD|TROT|TRUE|TUCK|TUFT|TUNA|TUNE|TURF|TURN|TUSK|TYPE|UGLY|UNDO|UNIT|UPON|URGE|USED|USER|VAIN|VALE|VANE|VARY|VASE|VAST|VEAL|VEER|VEIL|VEIN|VENT|VERB|VERY|VEST|VETO|VICE|VIEW|VILE|VINE|VOID|VOLT|VOTE|WADE|WAGE|WAIL|WAIT|WAKE|WALK|WALL|WAND|WANT|WARD|WARM|WARN|WARP|WART|WARY|WASH|WASP|WAVE|WAVY|WEAK|WEAL|WEAR|WEED|WEEK|WELL|WELT|WENT|WERE|WEST|WHAT|WHEN|WHET|WHIM|WHIP|WHOM|WICK|WIDE|WIFE|WILD|WILL|WILT|WILY|WIND|WINE|WING|WINK|WIPE|WIRE|WISE|WISH|WISP|WITH|WOKE|WOLF|WOMB|WOOD|WOOL|WORD|WORE|WORK|WORM|WORN|WOVE|WRAP|WREN|YARD|YARN|YEAR|YELL|YOGA|YOKE|YOUR|ZEAL|ZERO|ZEST|ZINC|ZONE|ZOOM|ABORT|ABOUT|ABOVE|ABUSE|ACUTE|ADAPT|ADMIT|ADOPT|ADULT|AFTER|AGAIN|AGENT|AGILE|AGREE|AISLE|ALARM|ALBUM|ALERT|ALIEN|ALIGN|ALIKE|ALIVE|ALLOW|ALLOY|ALONE|ALONG|ALTER|AMAZE|AMPLE|ANGEL|ANGER|ANGLE|ANGRY|ANKLE|ANVIL|APART|APPLE|APPLY|ARENA|ARGUE|ARISE|ARMOR|AROMA|AROSE|ARRAY|ASSET|ATLAS|ATTIC|AUDIO|AUDIT|AVERT|AVOID|AWAIT|AWAKE|AWARD|AWARE|AWFUL|BADGE|BADLY|BAKER|BARON|BASIC|BASIN|BASIS|BATCH|BEACH|BEARD|BEAST|BEGAN|BEGIN|BEING|BENCH|BERRY|BIBLE|BLADE|BLAME|BLAND|BLANK|BLAST|BLAZE|BLEAK|BLEED|BLEND|BLESS|BLIND|BLINK|BLISS|BLOCK|BLOOD|BLOOM|BLOWN|BLUFF|BLUNT|BLURT|BLUSH|BOARD|BOAST|BONUS|BOOTH|BOUND|BRACE|BRAID|BRAIN|BRAKE|BRAND|BRASS|BRAVE|BREAD|BREAK|BREED|BRICK|BRIDE|BRIEF|BRING|BRINK|BRISK|BROAD|BROKE|BROOK|BROOD|BROOM|BROTH|BROWN|BRUSH|BRUTE|BUILD|BUILT|BULGE|BUNCH|BURST|BUYER|CABIN|CABLE|CAMEL|CANDY|CARGO|CARRY|CARVE|CATCH|CAUSE|CEASE|CHAIN|CHAIR|CHALK|CHAMP|CHAOS|CHARM|CHART|CHASE|CHEAP|CHEAT|CHECK|CHEEK|CHEER|CHESS|CHEST|CHIEF|CHILD|CHILL|CHINA|CHORD|CHORE|CHUNK|CIVIC|CIVIL|CLAIM|CLAMP|CLASH|CLASP|CLASS|CLEAN|CLEAR|CLERK|CLIFF|CLIMB|CLING|CLOAK|CLOCK|CLONE|CLOSE|CLOTH|CLOUD|CLOWN|COACH|COAST|COMET|CORAL|COUNT|COURT|COVER|CRACK|CRAFT|CRANE|CRASH|CRATE|CRAWL|CRAZY|CREAM|CREEK|CREST|CRIME|CRISP|CROSS|CROWD|CROWN|CRUDE|CRUEL|CRUSH|CRUST|CURVE|CYCLE|DAILY|DAIRY|DANCE|DEATH|DEBUT|DECAY|DECOR|DECOY|DELAY|DELTA|DEMON|DENSE|DEPTH|DERBY|DEVIL|DIARY|DIGIT|DIRTY|DODGE|DONOR|DOUBT|DOUGH|DRAFT|DRAIN|DRAKE|DRAMA|DRANK|DRAPE|DRAWN|DREAD|DREAM|DRESS|DRIED|DRIFT|DRILL|DRINK|DRIVE|DRONE|DROOL|DROVE|DROWN|DRUNK|DRYER|DRYLY|DWARF|DWELL|DYING|EAGER|EAGLE|EARLY|EARTH|EASEL|EATEN|EIGHT|ELBOW|ELDER|ELECT|ELITE|ELUDE|EMBER|EMPTY|ENEMY|ENJOY|ENTER|ENTRY|EQUAL|EQUIP|ERODE|ERROR|ESSAY|EVADE|EVENT|EVERY|EXACT|EXILE|EXIST|EXTRA|FABLE|FACET|FAINT|FAIRY|FAITH|FAULT|FEAST|FENCE|FERRY|FETCH|FEVER|FIBER|FIELD|FIEND|FIERY|FIFTH|FIFTY|FIGHT|FINAL|FIRST|FLAME|FLANK|FLARE|FLASH|FLASK|FLEET|FLESH|FLOAT|FLOCK|FLOOD|FLOOR|FLORA|FLOUR|FLOWN|FLUID|FLUKE|FLUNG|FLUSH|FLUTE|FOCAL|FOCUS|FOGGY|FOLLY|FORCE|FORGE|FORTH|FORTY|FORUM|FOUND|FRAME|FRANK|FRAUD|FRESH|FRONT|FROST|FROZE|FRUIT|FUNGI|FUZZY|GAUGE|GAUNT|GHOST|GIANT|GIVEN|GLAND|GLARE|GLASS|GLEAM|GLIDE|GLOBE|GLOOM|GLORY|GLOSS|GLOVE|GOOSE|GORGE|GRACE|GRADE|GRAIN|GRAND|GRANT|GRAPE|GRASP|GRASS|GRAVE|GRAVY|GRAZE|GREAT|GREED|GREEN|GREET|GRIEF|GRILL|GRIND|GROAN|GROOM|GROSS|GROUP|GROVE|GROWL|GROWN|GUARD|GUESS|GUEST|GUIDE|GUILD|GUILT|GUISE|HABIT|HARSH|HASTE|HASTY|HATCH|HAUNT|HAVEN|HEART|HEAVY|HEDGE|HEIST|HELLO|HINGE|HOIST|HONEY|HONOR|HORSE|HOTEL|HOUND|HOUSE|HOVER|HUMAN|HUMID|HUMOR|HURRY|HYENA|IMAGE|IMPLY|INDEX|INERT|INFER|INNER|INPUT|IRONY|IVORY|JEWEL|JOINT|JOKER|JOLLY|JUICE|JUICY|KNACK|KNEAD|KNEEL|KNIFE|KNOCK|LABEL|LABOR|LANCE|LARGE|LASER|LATCH|LATER|LAUGH|LAYER|LEARN|LEASE|LEAST|LEAVE|LEDGE|LEGAL|LEMON|LEVEL|LEVER|LIGHT|LILAC|LIMIT|LINEN|LINER|LLAMA|LOBBY|LOCAL|LODGE|LOGIC|LOOSE|LOVER|LOWER|LOYAL|LUCID|LUNAR|LUNCH|LUNGE|LYING|LYRIC|MAGIC|MAJOR|MANOR|MAPLE|MARCH|MARSH|MATCH|MAYOR|MEDAL|MEDIA|MERCY|MERGE|MERIT|MERRY|METAL|METER|MIGHT|MIMIC|MINER|MINOR|MINUS|MIRTH|MOIST|MONEY|MONTH|MOOSE|MORAL|MOTEL|MOTOR|MOTTO|MOUND|MOUNT|MOURN|MOUSE|MOUTH|MUDDY|MURAL|MUSIC|NAVAL|NERVE|NEVER|NEWLY|NIGHT|NOBLE|NOISE|NOTCH|NOVEL|NUDGE|NURSE|NYLON|OCEAN|OFFER|OFTEN|OLIVE|ONSET|OPERA|ORDER|OTHER|OUTER|OWNER|OXIDE|OZONE|PAINT|PANEL|PANIC|PAPER|PASTE|PATCH|PAUSE|PEACE|PEACH|PEARL|PEDAL|PENNY|PERCH|PERIL|PHASE|PHONE|PHOTO|PIANO|PIECE|PILOT|PINCH|PITCH|PIXEL|PIZZA|PLACE|PLAID|PLAIN|PLANE|PLANK|PLANT|PLATE|PLAZA|PLEAD|PLEAT|PLUCK|PLUMB|PLUMP|PLUSH|POACH|POINT|POLAR|POPPY|PORCH|POUCH|POUND|POWER|PRANK|PRESS|PRICE|PRIDE|PRIME|PRINT|PRIOR|PRISM|PRIZE|PROBE|PRONE|PROOF|PROSE|PROUD|PROVE|PROWL|PRUNE|PULSE|PUNCH|PUPIL|PURSE|QUAIL|QUAKE|QUEEN|QUERY|QUEST|QUEUE|QUICK|QUIET|QUILT|QUIRK|QUOTA|QUOTE|RADAR|RADIO|RALLY|RANCH|RANGE|RAPID|RAVEN|REACH|REALM|REBEL|REIGN|RELAX|RELAY|RIDER|RIDGE|RIFLE|RIGHT|RIGID|RINSE|RIVAL|RIVER|ROAST|ROBIN|ROBOT|ROCKY|ROGUE|ROOST|ROUGH|ROUND|ROUTE|ROYAL|RUGBY|RULER|RUMOR|RURAL|SADLY|SAINT|SALAD|SALON|SANDY|SAUNA|SCALE|SCARE|SCARY|SCENE|SCENT|SCOPE|SCOUT|SCRAP|SCREW|SEIZE|SENSE|SERVE|SEVEN|SHADE|SHADY|SHAFT|SHAKE|SHALL|SHAME|SHAPE|SHARE|SHARK|SHARP|SHAVE|SHAWL|SHEAR|SHEEN|SHEER|SHEET|SHELF|SHELL|SHIFT|SHINE|SHINY|SHIRT|SHOCK|SHORE|SHORT|SHOUT|SHOVE|SHRUB|SHRUG|SIEGE|SIGHT|SINCE|SIXTH|SIXTY|SKATE|SKULL|SLASH|SLATE|SLAVE|SLEEP|SLEET|SLICE|SLIDE|SLOPE|SMART|SMELL|SMILE|SMITH|SMOKE|SNACK|SNAIL|SNAKE|SNARE|SNEAK|SNORE|SOLAR|SOLID|SOLVE|SONIC|SORRY|SOUTH|SPACE|SPARE|SPARK|SPAWN|SPEAK|SPEAR|SPECK|SPEED|SPELL|SPEND|SPENT|SPICE|SPICY|SPILL|SPINE|SPOKE|SPOON|SPORT|SPRAY|SPREE|SQUAD|SQUAT|SQUID|STACK|STAFF|STAGE|STAIN|STAIR|STAKE|STALE|STALL|STAMP|STAND|STARE|START|STATE|STEAK|STEAL|STEAM|STEEL|STEEP|STEER|STERN|STICK|STIFF|STILL|STING|STINK|STOCK|STOMP|STONE|STOOD|STOOL|STORE|STORM|STORY|STOUT|STOVE|STRAP|STRAW|STRAY|STRIP|STUCK|STUDY|STUFF|STUMP|STUNG|STUNK|STUNT|STYLE|SUGAR|SUITE|SUNNY|SUPER|SURGE|SWAMP|SWARM|SWEAR|SWEAT|SWEEP|SWEET|SWELL|SWEPT|SWIFT|SWING|SWIRL|SWORD|SWORE|SWORN|SWUNG|SYRUP|TABLE|TAKEN|TASTE|TAUNT|TEACH|TEMPO|THANK|THEFT|THEME|THICK|THIEF|THIGH|THING|THINK|THIRD|THORN|THOSE|THREE|THREW|THROW|THUMB|TIGER|TIGHT|TIMER|TITLE|TOAST|TODAY|TOKEN|TOPIC|TORCH|TOTAL|TOUCH|TOUGH|TOWEL|TOWER|TOXIC|TRACE|TRACK|TRADE|TRAIL|TRAIN|TRAIT|TRASH|TREAT|TREND|TRIAL|TRIBE|TRICK|TRIED|TROOP|TROUT|TRUCK|TRULY|TRUNK|TRUST|TRUTH|TUMOR|TWICE|TWIST|ULTRA|UNDER|UNIFY|UNION|UNITE|UNITY|UNTIL|UPPER|UPSET|URBAN|USUAL|UTTER|VAGUE|VALID|VALOR|VALUE|VAPOR|VAULT|VERSE|VIDEO|VIGOR|VIRAL|VIRUS|VISIT|VISTA|VITAL|VIVID|VOCAL|VODKA|VOICE|VOTER|VOUCH|WAGER|WAGON|WASTE|WATCH|WATER|WEARY|WEAVE|WEDGE|WEIGH|WEIRD|WHALE|WHEAT|WHEEL|WHERE|WHICH|WHILE|WHITE|WHOLE|WHOSE|WIDOW|WIDTH|WITCH|WOMEN|WORLD|WORRY|WORSE|WORST|WORTH|WOULD|WOUND|WRECK|WRIST|WRITE|WRONG|WROTE|YACHT|YEARN|YIELD|YOUNG|YOUTH|ZEBRA|ABSORB|ACCESS|ACROSS|ACTION|ACTUAL|AFFORD|AGENDA|ALMOST|AMOUNT|ANCHOR|ANNUAL|ANSWER|ANYONE|APPEAL|APPEAR|ARREST|ARRIVE|ARTIST|ATTACH|ATTACK|ATTEND|AUTUMN|BANANA|BARELY|BARREL|BATTLE|BECOME|BEFORE|BEHIND|BELONG|BESIDE|BETRAY|BEYOND|BITTER|BLANCH|BORDER|BORROW|BOUNCE|BRANCH|BREATH|BRIDGE|BRIGHT|BROKEN|BRONZE|BRUTAL|BUBBLE|BUCKET|BUNDLE|BURDEN|BUTTER|BUTTON|CANDLE|CASTLE|CATTLE|CELLAR|CENTER|CHANCE|CHANGE|CHARGE|CHOICE|CHOOSE|CIRCLE|CLEVER|CLOSET|CLUTCH|COFFEE|COLONY|COMBAT|COMEDY|COMMIT|COMMON|COOKIE|CORNER|COURSE|CREATE|CREDIT|CRISIS|CUSTOM|DAMAGE|DANGER|DECADE|DECIDE|DEEPLY|DEFEAT|DEFEND|DEFINE|DEGREE|DELETE|DEMAND|DENIAL|DEPART|DEPEND|DESIGN|DESIRE|DETAIL|DETECT|DEVISE|DEVOTE|DIFFER|DINNER|DIRECT|DIVIDE|DOCTOR|DOLLAR|DOUBLE|DRIVEN|EASILY|EATING|EFFECT|EFFORT|EIGHTH|ELEVEN|EMERGE|EMPLOY|ENABLE|ENDURE|ENGINE|ENOUGH|ENSURE|ENTIRE|ESCAPE|ESTATE|EVOLVE|EXCEED|EXCEPT|EXCUSE|EXPAND|EXPECT|EXPERT|EXPOSE|EXTEND|EXTENT|FABRIC|FACTOR|FAIRLY|FAMILY|FAMOUS|FELLOW|FEMALE|FIGURE|FINGER|FINISH|FLIGHT|FOLLOW|FORMAL|FORMAT|FORMER|FOURTH|FREEZE|FRENZY|FRIEND|FRIGHT|FROZEN|FUTURE|GAMBLE|GARAGE|GATHER|GENDER|GENTLE|GIGGLE|GINGER|GLANCE|GOLDEN|GOVERN|GREASE|GROWTH|GUILTY|GUITAR|GUTTER|HAMMER|HAPPEN|HARBOR|HARDLY|HEAVEN|HEIGHT|HELMET|HIDDEN|HINDER|HOLLOW|HONEST|HORROR|HUNGER|HUNTER|HURDLE|HUSTLE|IGNORE|IMPACT|IMPOSE|INCOME|INDOOR|INFANT|INFORM|INJECT|INJURY|INSECT|INSIDE|INSIST|INTACT|INTEND|INTENT|INVENT|INVEST|INVITE|INDEED|JUMBLE|JUNIOR|JUSTLY|KIDNAP|KITTEN|KNIGHT|LADDER|LATELY|LATTER|LAWYER|LAYOUT|LEADER|LEGACY|LENGTH|LESSON|LETTER|LIKELY|LINGER|LIQUID|LISTEN|LITTER|LITTLE|LIVELY|LIVING|LOCATE|LONELY|LOOSEN|LOVELY|LUMBER|LUXURY|MAINLY|MANAGE|MANNER|MARBLE|MARGIN|MARINE|MARKET|MARVEL|MASTER|MEDIUM|MEMBER|MENTAL|MERELY|METHOD|MIDDLE|MIGHTY|MINUTE|MIRROR|MISERY|MODEST|MOMENT|MORTAL|MOSTLY|MOTION|MOTIVE|MURDER|MUSCLE|MUSEUM|MUTUAL|MUZZLE|MYSELF|NARROW|NATURE|NEARBY|NEARLY|NEEDLE|NICKEL|NOBODY|NORMAL|NOTICE|NOZZLE|NUMBER|OBTAIN|OCCUPY|OFFEND|OFFICE|ONLINE|OPTION|ORANGE|OUTFIT|OUTRUN|OXYGEN|OYSTER|PADDLE|PALACE|PARADE|PARENT|PARCEL|PARTLY|PATENT|PATROL|PATRON|PENCIL|PEOPLE|PEPPER|PERIOD|PERMIT|PERSON|PHRASE|PILLAR|PILLOW|PIRATE|PISTOL|PLANET|PLAYER|PLEASE|PLEDGE|PLENTY|POCKET|POETRY|POISON|POLICE|POLICY|POLISH|POLITE|PONDER|PORTAL|POSTER|POTATO|POTION|PRAISE|PRAYER|PREFER|PRETTY|PRISON|PROFIT|PROMPT|PROPER|PROVEN|PUBLIC|PUNISH|PUPPET|PURSUE|PUZZLE|RABBIT|RANDOM|RANSOM|RARELY|RATHER|REASON|RECALL|RECENT|RECORD|REDUCE|REFORM|REFUSE|REGARD|REGIME|REGION|REGRET|REJECT|RELATE|RELIEF|REMAIN|REMEDY|REMIND|REMOTE|REMOVE|RENTAL|REPAIR|REPEAT|REPORT|RESCUE|RESIST|RESORT|RESULT|RETAIN|RETIRE|RETURN|REVEAL|REVIEW|REVOLT|REWARD|RHYTHM|RIBBON|RIDDLE|RITUAL|ROCKET|ROLLER|ROTATE|ROTTEN|RUBBER|RUMBLE|RUNNER|RUNWAY|RUSTIC|SACRED|SAFETY|SALUTE|SAMPLE|SAVAGE|SCHOOL|SCREEN|SEASON|SECRET|SECURE|SELDOM|SENIOR|SERIES|SETTLE|SEVERE|SHADOW|SHELVE|SHIELD|SHOWER|SHRINK|SILVER|SIMPLE|SIMPLY|SINGLE|SKETCH|SLEEVE|SLIGHT|SMOOTH|SNATCH|SOCCER|SOCIAL|SOFTEN|SOLELY|SOLEMN|SORROW|SOUGHT|SPHERE|SPIDER|SPIRIT|SPLASH|SPONGE|SPREAD|SPRING|SQUARE|STABLE|STATUS|STEADY|STOLEN|STRAIN|STRAND|STREAK|STREET|STRESS|STRIDE|STRIKE|STRIPE|STRIVE|STROKE|STRONG|STRUCK|STUDIO|SUBTLE|SUDDEN|SUFFER|SUMMER|SUNDAY|SUPPLY|SURELY|SURVEY|SYMBOL|SYSTEM|TABLET|TACKLE|TALENT|TEMPLE|TENDER|TERROR|THROAT|THRONE|THROWN|TICKET|TISSUE|TONGUE|TOWARD|TRAVEL|TREATY|TRIBAL|TRIPLE|TROPHY|TUNNEL|TWELVE|UNFAIR|UNFOLD|UNIQUE|UNLESS|UNLIKE|UNLOCK|UNVEIL|URGENT|USEFUL|VANISH|VENDOR|VERBAL|VERIFY|VESSEL|VICTIM|VIEWER|VIOLET|VIRTUE|VISION|VISUAL|VOLUME|WAITER|WANDER|WARMTH|WEALTH|WEAPON|WEEKLY|WEIGHT|WINDOW|WINNER|WINTER|WISDOM|WITHIN|WONDER|WOODEN|WORKER|WORTHY|WREATH|WRITER|YELLOW|ZIGZAG|ABANDON|ABILITY|ABSENCE|ACHIEVE|ACQUIRE|ADDRESS|ADVANCE|ANCIENT|ANOTHER|ANXIETY|APPLIED|AWKWARD|BARGAIN|BATTERY|BENEATH|BENEFIT|BETWEEN|BILLION|BLANKET|BLOSSOM|BUILDER|CABINET|CAPABLE|CAPTAIN|CAPTURE|CAREFUL|CAUTION|CENTURY|CERTAIN|CHAMBER|CHANNEL|CHARTER|CITIZEN|CLASSIC|CLIMATE|COASTAL|COMFORT|COMMAND|COMMENT|COMPANY|COMPARE|COMPETE|CONCERN|CONDUCT|CONFIRM|CONFUSE|CONNECT|CONSIST|CONTACT|CONTAIN|CONTEST|CONTEXT|CONTROL|CONVERT|COOKING|CORRECT|COSTUME|COUNCIL|COUNTER|COUNTRY|COURAGE|CREATOR|CRUCIAL|CRYSTAL|CULTURE|CURRENT|CUSHION|DECLINE|DEFAULT|DEFENSE|DELIVER|DENSITY|DEPOSIT|DESPITE|DESTINY|DESTROY|DEVELOP|DEVOTED|DISCUSS|DISEASE|DISPLAY|DISTANT|DISTURB|DIVERSE|DOLPHIN|DOORWAY|DRAWING|DRIVING|DROUGHT|EASTERN|ECONOMY|EDITION|EDUCATE|ELDERLY|ENDLESS|ENFORCE|ENHANCE|EXTRACT|FACTORY|FAILURE|FASHION|FEATURE|FICTION|FINANCE|FITNESS|FOREIGN|FORMULA|FORTUNE|FORWARD|FOUNDER|FREEDOM|FURIOUS|GATEWAY|GENERAL|GENUINE|GESTURE|GLIMPSE|GODDESS|GRADUAL|GRAMMAR|GRANITE|GRAPHIC|GROCERY|HALFWAY|HAPPILY|HARVEST|HEADING|HEALTHY|HEAVILY|HELPFUL|HIGHWAY|HISTORY|HOLIDAY|HOSTILE|HOUSING|HOWEVER|HUNDRED|HUSBAND|IMAGINE|IMMENSE|IMPROVE|INCLUDE|INITIAL|INQUIRY|INSPECT|INSTALL|INSTEAD|INTERIM|INVOLVE|JOURNAL|JOURNEY|JUSTICE|JUSTIFY|KITCHEN|LACKING|LANDING|LEADING|LEATHER|LEISURE|LIBERAL|LICENSE|LIMITED|LITERAL|LOCATED|LOGICAL|LOYALTY|LUGGAGE|MACHINE|MANKIND|MASSAGE|MASSIVE|MEDICAL|MEETING|MENTION|MERCURY|MIGRATE|MILLION|MINIMUM|MIRACLE|MISSION|MIXTURE|MONITOR|MONSTER|MONTHLY|MORNING|MOUNTED|MUSICAL|MYSTERY|NATURAL|NEGLECT|NEITHER|NEUTRAL|NOTABLE|NOTHING|NOURISH|NUCLEAR|NURSERY|OBVIOUS|OFFICER|OPINION|ORGANIC|OUTLOOK|OVERALL|OVERSEE|PACKAGE|PAINTER|PARKING|PARTIAL|PARTNER|PASSAGE|PASSION|PASSIVE|PATIENT|PATTERN|PAYMENT|PENALTY|PERFECT|PERHAPS|PERSIST|PHYSICS|PLASTIC|PLATEAU|PLEASED|POINTER|POLITIC|POPULAR|PORTION|POTTERY|POVERTY|PREDICT|PREPARE|PRESENT|PREVIEW|PRIMARY|PRINTER|PRIVACY|PRIVATE|PROBLEM|PROCEED|PROCESS|PRODUCE|PRODUCT|PROFILE|PROGRAM|PROJECT|PROMISE|PROMOTE|PROTECT|PROTEIN|PROTEST|PROVIDE|PURPOSE|QUALIFY|QUARTER|QUICKLY|QUIETLY|RADICAL|RAPIDLY|REALITY|REALIZE|RECEIPT|RECEIVE|RECOVER|REDUCED|REFLECT|REFUGEE|REGULAR|RELATED|RELEASE|REMAINS|REMOVAL|RENEWED|REPLACE|REQUEST|REQUIRE|RESERVE|RESOLVE|RESPECT|RESPOND|RESTORE|RETREAT|REVENUE|REVERSE|REVIVAL|ROUTINE|ROYALTY|SATISFY|SCHOLAR|SCIENCE|SECTION|SEGMENT|SERIOUS|SERVICE|SESSION|SHELTER|SHUFFLE|SIMILAR|SINCERE|SLAVERY|SLENDER|SOCIETY|SOLDIER|SOMEHOW|SPECIES|SPONSOR|STRANGE|STRETCH|STUDENT|SUBJECT|SUCCESS|SUGGEST|SUPREME|SURFACE|SURGEON|SURPLUS|SURVIVE|SUSPECT|SUSTAIN|SYMPTOM|TACTICS|TEACHER|TENSION|THERAPY|THOUGHT|THROUGH|TONIGHT|TOURISM|TOWARDS|TRAFFIC|TRAINER|TRANSIT|TROUBLE|TYPICAL|UNAWARE|UNIFORM|UTILITY|VARIETY|VARIOUS|VENTURE|VERSION|VETERAN|VICTORY|VILLAGE|VINTAGE|VIOLATE|VIOLENT|VIRTUAL|VISIBLE|WARNING|WARRANT|WEBSITE|WEDDING|WEEKEND|WELCOME|WELFARE|WESTERN|WHETHER|WHISPER|WHOEVER|WILLING|WITHOUT|WITNESS|WORKING|WORSHIP|WRITING|WRITTEN";
@@ -146,11 +169,13 @@ const FREQ_L = "EEEEEEEEEEEEETTTTTTTTTTAAAAAAAAOOOOOOOOOIIIIIIIINNNNNNNSSSSSSSHH
 const rFL = () => FREQ_L[Math.floor(Math.random() * FREQ_L.length)];
 const shuf = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[b[i], b[j]] = [b[j], b[i]] } return b };
 const ck = (r, c) => r + "," + c;
-const safeHex = (n) => { try { return Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0") } catch { return "00" } };
+const safeHex = (n) => { try { if (typeof n !== "number") return "00"; return Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0") } catch { return "00" } };
 const hexToRgba = (hex, alpha = 1) => {
   try {
     if (!hex || typeof hex !== "string") return `rgba(0,0,0,${alpha})`;
-    let h = hex.trim();
+    const raw = hex.trim();
+    if (raw.startsWith("var(")) return raw;
+    let h = raw;
     if (h[0] === "#") h = h.slice(1);
     if (h.length === 3) h = h.split("").map(ch => ch + ch).join("");
     if (h.length !== 6) return `rgba(0,0,0,${alpha})`;
@@ -269,6 +294,7 @@ const boostHex = (hex, satMul = 3.0, lightMul = 1.6) => {
   try {
     if (!hex || typeof hex !== "string") return hex;
     let h = hex.trim();
+    if (h.startsWith("var(")) return hex;
     if (h[0] === "#") h = h.slice(1);
     if (h.length === 3) h = h.split("").map(ch => ch + ch).join("");
     if (h.length !== 6) return hex;
@@ -353,6 +379,48 @@ function GameInner() {
   // ══════════════════════════════════════════════════════════
   const USE_CSS_COLORS = process.env.NEXT_PUBLIC_USE_CSS_COLORS === 'true';
   
+  // ══════════════════════════════════════════════════════════
+  // CSS VARIABLE HELPERS (Phase 3)
+  // ══════════════════════════════════════════════════════════
+  /**
+   * Helper to use CSS variable in inline styles
+   * @param {string} varName - CSS variable name (e.g., 'color-primary')
+   * @returns {string} - 'var(--color-primary)'
+   */
+  const cssVar = (varName) => `var(--${varName})`;
+  
+  /**
+   * Helper for gradients with CSS variables
+   * @param {string} varName - Gradient variable name (e.g., 'gradient-primary')
+   * @param {string} fallback - Solid color fallback variable
+   * @returns {string} - CSS gradient or fallback
+   */
+  const cssGradient = (varName, fallback) => {
+    if (fallback) {
+      return `var(--${fallback})`; // Use fallback for background, gradient for backgroundImage
+    }
+    return cssVar(varName);
+  };
+  
+  /**
+   * Helper for color with alpha channel
+   * Handles both CSS variables (when USE_CSS_COLORS=true) and legacy hex (when false)
+   * @param {string} color - Color value (CSS var string or hex)
+   * @param {number} alpha - Alpha value 0-1
+   * @returns {string} - color-mix() for CSS vars, rgba() for hex
+   */
+  const withAlpha = (color, alpha) => {
+    if (USE_CSS_COLORS) {
+      // Use color-mix for better browser support than rgba(from...)
+      return `color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent)`;
+    }
+    // Legacy: assume hex color, convert to rgba
+    return hexToRgba(color, alpha);
+  };
+  
+  // Color mapping moved below T and isColorLimitedBrowser initialization
+  // to prevent Temporal Dead Zone (TDZ) errors during minification
+  
   // Detect browsers with known color rendering issues:
   // - All WebViews (WhatsApp, Facebook, Instagram, Twitter, LinkedIn, etc.)
   // - Samsung Internet
@@ -388,7 +456,10 @@ function GameInner() {
   const useSimplifiedRendering = isColorLimitedBrowser || !cssCapabilities.gradientText;
   
   // Boost colors for limited browsers, use 2-color gradients if complex gradients not supported
-  const wa = useCallback((hex) => (isColorLimitedBrowser ? boostHex(hex) : hex), [isColorLimitedBrowser]);
+  const wa = useCallback((hex) => {
+    if (typeof hex === "string" && hex.trim().startsWith("var(")) return hex;
+    return isColorLimitedBrowser ? boostHex(hex) : hex;
+  }, [isColorLimitedBrowser]);
   const gradient = useCallback((colors) => {
     if (useSimplifiedRendering) return colors[0]; // Solid color fallback
     if (!cssCapabilities.complexGradients && colors.length > 2) {
@@ -461,6 +532,76 @@ function GameInner() {
   const isPhone = bp === "phone";
   const isDesktop = bp === "desktop";
   const isTouch = isPhone;
+  
+  // ══════════════════════════════════════════════════════════
+  // COLOR MAPPING OBJECT (Phase 3) - For incremental migration
+  // ══════════════════════════════════════════════════════════
+  // Returns CSS vars when USE_CSS_COLORS=true, otherwise legacy colors
+  // This allows gradual refactoring without breaking existing code
+  // IMPORTANT: Defined AFTER T and isColorLimitedBrowser to prevent TDZ
+  const C = useMemo(() => {
+    if (USE_CSS_COLORS) {
+      return {
+        bg: cssVar('palette-bg-1'),
+        bg2: cssVar('palette-bg-2'),
+        cl: cssVar('palette-bg-3'),
+        bd: cssVar('border-default'),
+        a1: cssVar('palette-accent-1'),
+        a2: cssVar('palette-accent-2'),
+        a3: cssVar('palette-accent-3'),
+        a4: cssVar('palette-accent-4'),
+        a5: cssVar('palette-accent-5'),
+        gl: cssVar('palette-glow'),
+        text: cssVar('text-primary'),
+        textSoft: cssVar('text-secondary'),
+        textMuted: cssVar('text-tertiary'),
+        textFaint: cssVar('text-disabled'),
+        textDim: cssVar('text-decorative'),
+      };
+    } else {
+      // Legacy: use boost if needed
+      return {
+        bg: T.bg,
+        bg2: T.bg2,
+        cl: T.cl,
+        bd: T.bd,
+        a1: isColorLimitedBrowser ? boostHex(T.a1) : T.a1,
+        a2: isColorLimitedBrowser ? boostHex(T.a2) : T.a2,
+        a3: isColorLimitedBrowser ? boostHex(T.a3) : T.a3,
+        a4: isColorLimitedBrowser ? boostHex(T.a4) : T.a4,
+        a5: isColorLimitedBrowser ? boostHex(T.a5) : T.a5,
+        gl: T.gl,
+        text: CLR.text,
+        textSoft: CLR.textSoft,
+        textMuted: CLR.textMuted,
+        textFaint: CLR.textFaint,
+        textDim: CLR.textDim,
+      };
+    }
+  }, [USE_CSS_COLORS, T, isColorLimitedBrowser]);
+  
+  // ══════════════════════════════════════════════════════════
+  // THEME SWITCHING FUNCTION (Phase 3)
+  // ══════════════════════════════════════════════════════════
+  const switchTheme = useCallback((newThemeIndex) => {
+    setTi(newThemeIndex);
+    
+    if (USE_CSS_COLORS && typeof document !== 'undefined') {
+      // Map theme index to theme ID
+      const themeIds = ['cosmic', 'emerald', 'abyss', 'ember', 'violet'];
+      const themeId = themeIds[newThemeIndex] || 'cosmic';
+      
+      // Set data-theme attribute for CSS
+      document.documentElement.setAttribute('data-theme', themeId);
+      
+      // Persist to localStorage
+      try {
+        localStorage.setItem('lexicon-theme', themeId);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+  }, [USE_CSS_COLORS]);
 
   useEffect(() => { const u = () => setDim({ w: window.innerWidth, h: window.innerHeight }); u(); window.addEventListener("resize", u); return () => window.removeEventListener("resize", u) }, []);
   useEffect(() => { gridRef.current = grid }, [grid]);
@@ -829,6 +970,31 @@ function GameInner() {
   const renderCell = (r, c) => {
     const k = ck(r, c), lt = (grid[r] && grid[r][c]) ? grid[r][c] : "";
     const iS = selSet.has(k), iF = foundCells.has(k), iB = bonusCellMap.has(k), iH = hintCells.has(k), fx = cellFX[k] || "", fall = fallData[k];
+    
+    // CSS Variables mode
+    if (USE_CSS_COLORS) {
+      let bg = cssVar('cell-bg'), sh = "none", sc = "scale(1)", co = cssVar('cell-text'), anim = "none", op = 1, brd = "1px solid transparent";
+      const tr = "transform .12s,background .12s,box-shadow .12s,opacity .25s";
+      const baseS = { width: cellSz, height: cellSz, display: "flex", alignItems: "center", justifyContent: "center", fontSize: cellFont, fontWeight: 700, borderRadius: S.cellRadius, willChange: "transform,opacity" };
+
+      if (fall && fallPhase === "set") return (<div key={k} data-r={r} data-c={c} role="gridcell" aria-label={lt} style={{ ...baseS, color: co, background: bg, transform: "translateY(" + fall.offset + "px)", opacity: fall.isNew ? 0 : 1, transition: "none" }}>{lt}</div>);
+      if (fall && fallPhase === "go") return (<div key={k} data-r={r} data-c={c} role="gridcell" aria-label={lt} style={{ ...baseS, color: co, background: bg, transform: "translateY(0)", opacity: 1, transition: "transform 0.55s cubic-bezier(0.34,1.56,0.64,1) " + (fall.delay || 0) + "ms, opacity 0.2s ease " + (fall.delay || 0) + "ms" }}>{lt}</div>);
+
+      if (fx.startsWith("wave-")) { const idx = parseInt(fx.split("-")[1], 10); anim = "waveCell .5s cubic-bezier(.34,1.56,.64,1) " + (idx * 70) + "ms both"; bg = cssVar('gradient-primary'); sh = "0 0 28px " + cssVar('color-success'); co = "#fff"; brd = "1px solid " + cssVar('color-success') }
+      else if (fx === "correct") { bg = cssVar('cell-bg-found'); sh = "0 0 18px " + cssVar('color-success') + ", inset 0 0 8px " + cssVar('color-success'); co = "#fff"; brd = "1px solid " + cssVar('color-success') }
+      else if (fx.startsWith("bonus-")) { const idx = parseInt(fx.split("-")[1], 10); anim = "bonusPop .4s cubic-bezier(.34,1.56,.64,1) " + (idx * 50) + "ms both"; bg = cssVar('color-warning'); sh = "0 0 20px " + cssVar('color-warning'); co = "#fff"; brd = "1px solid " + cssVar('color-warning') }
+      else if (fx.startsWith("pop-")) { const idx = parseInt(fx.split("-")[1], 10); anim = "popOut .45s ease-in " + (idx * 55) + "ms forwards"; bg = cssVar('gradient-primary'); sh = "0 0 24px " + cssVar('color-primary'); co = "#fff" }
+      else if (fx === "bad") { anim = "badShake .45s ease"; bg = "rgba(248,113,113,.18)"; sh = "0 0 16px rgba(248,113,113,.5)"; co = "#fca5a5"; brd = "1px solid rgba(248,113,113,.3)" }
+      else if (iS) { bg = cssVar('cell-bg-selected'); sh = "0 0 22px " + cssVar('glow-color'); sc = "scale(1.12)"; co = cssVar('cell-text-selected'); anim = "selPulse 1s ease-in-out infinite"; brd = "1px solid " + cssVar('color-primary') }
+      else if (iF) { bg = cssVar('cell-bg-found'); co = cssVar('color-success'); op = 0.75; brd = "1px solid " + cssVar('color-success') }
+      else if (iB) { bg = cssVar('color-warning'); co = cssVar('color-warning'); op = 0.75; brd = "1px solid " + cssVar('color-warning') }
+      else if (iH) { bg = cssVar('color-warning'); sh = "0 0 28px " + cssVar('color-warning'); co = "#fff"; anim = "hintPulse 1s ease-in-out infinite"; brd = "1px solid " + cssVar('color-warning') }
+
+      const useTr = (fx || anim !== "none") ? "none" : tr;
+      return (<div key={k} data-r={r} data-c={c} role="gridcell" aria-label={lt} style={{ ...baseS, letterSpacing: 0.5, color: co, background: bg, cursor: "pointer", transform: sc, boxShadow: sh, zIndex: iS ? 3 : iH ? 2 : 1, opacity: op, border: brd, transition: useTr, animation: anim }}>{lt}</div>);
+    }
+    
+    // Legacy mode (original code)
     let bg = T.cl, sh = "none", sc = "scale(1)", co = CLR.text, anim = "none", op = 1, brd = "1px solid transparent";
     const tr = "transform .12s,background .12s,box-shadow .12s,opacity .25s";
     const baseS = { width: cellSz, height: cellSz, display: "flex", alignItems: "center", justifyContent: "center", fontSize: cellFont, fontWeight: 700, borderRadius: S.cellRadius, willChange: "transform,opacity" };
@@ -911,34 +1077,34 @@ function GameInner() {
 
   const chips = (
     <div style={{ display: "flex", gap: isDesktop ? 5 : 4, justifyContent: isDesktop ? "center" : "flex-start", flexWrap: isDesktop ? "wrap" : "nowrap", overflowX: isDesktop ? "visible" : "auto", overflowY: "hidden", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", padding: "1px 2px" }} role="list" aria-label="Target words">
-      {words.map(w => { const f = found.has(w); return (<div key={w} role="listitem" onClick={() => { if (f) { setDefWord(w); setDefn(DEFS[w]) } }} style={{ flexShrink: 0, fontFamily: "monospace", fontSize: S.chipFont, fontWeight: 700, letterSpacing: 0.8, padding: S.chipPad, borderRadius: 6, background: f ? T.a5 + "18" : T.bg2 + "cc", border: "1px solid " + (f ? T.a5 + "60" : T.bd), color: f ? T.a5 : CLR.textSoft, textDecoration: f ? "line-through" : "none", opacity: f ? 0.55 : 1, transition: "all .35s", cursor: f ? "pointer" : "default" }}>{w}{f ? " ✓" : ""}</div>) })}
+      {words.map(w => { const f = found.has(w); return (<div key={w} role="listitem" onClick={() => { if (f) { setDefWord(w); setDefn(DEFS[w]) } }} style={{ flexShrink: 0, fontFamily: "monospace", fontSize: S.chipFont, fontWeight: 700, letterSpacing: 0.8, padding: S.chipPad, borderRadius: 6, background: f ? withAlpha(C.a5, 0.09) : withAlpha(C.bg2, 0.8), border: "1px solid " + (f ? withAlpha(C.a5, 0.38) : C.bd), color: f ? C.a5 : C.textSoft, textDecoration: f ? "line-through" : "none", opacity: f ? 0.55 : 1, transition: "all .35s", cursor: f ? "pointer" : "default" }}>{w}{f ? " ✓" : ""}</div>) })}
     </div>
   );
 
   const defPanel = (
-    <div style={{ background: T.bg2 + "dd", border: "1px solid " + T.bd, borderRadius: isPhone ? 10 : 12, padding: isPhone ? "8px 12px" : "10px 14px", minHeight: isDesktop ? 65 : 48, transition: "all .3s", overflow: "hidden" }}>
+    <div style={{ background: withAlpha(C.bg2, 0.87), border: "1px solid " + C.bd, borderRadius: isPhone ? 10 : 12, padding: isPhone ? "8px 12px" : "10px 14px", minHeight: isDesktop ? 65 : 48, transition: "all .3s", overflow: "hidden" }}>
       {defWord ? (
         <div key={defWord} style={{ animation: "fadeSlide .35s ease" }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 2 }}>
-            <span style={{ fontSize: S.defTitleFont, fontWeight: 700, color: bonusWords.has(defWord) ? T.a4 : T.a1 }}>{defWord}</span>
-            <span style={{ fontSize: 11, color: CLR.textMuted, fontFamily: "monospace" }}>{defWord.length}L {catIcon(CATS[defWord])}</span>
-            {bonusWords.has(defWord) && <span style={{ fontSize: 11, color: T.a4, fontWeight: 700 }}>BONUS</span>}
+            <span style={{ fontSize: S.defTitleFont, fontWeight: 700, color: bonusWords.has(defWord) ? C.a4 : C.a1 }}>{defWord}</span>
+            <span style={{ fontSize: 11, color: C.textMuted, fontFamily: "monospace" }}>{defWord.length}L {catIcon(CATS[defWord])}</span>
+            {bonusWords.has(defWord) && <span style={{ fontSize: 11, color: C.a4, fontWeight: 700 }}>BONUS</span>}
           </div>
-          <div style={{ fontSize: S.defBodyFont, color: CLR.textSoft, lineHeight: 1.4 }}>{defn}</div>
+          <div style={{ fontSize: S.defBodyFont, color: C.textSoft, lineHeight: 1.4 }}>{defn}</div>
         </div>
       ) : (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: isDesktop ? 48 : 30, color: CLR.textMuted, fontSize: S.bodyFont }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: isDesktop ? 48 : 30, color: C.textMuted, fontSize: S.bodyFont }}>
           {found.size === 0 ? "Swipe letters to find words" : "Tap found words for definitions"}
         </div>
       )}
     </div>
   );
 
-  const badge = (em, val, col, label) => (<div role="status" aria-label={label || val} style={{ display: "flex", alignItems: "center", gap: 3, background: T.bg2 + "cc", border: "1px solid " + T.bd, borderRadius: 10, padding: S.badgePad, minHeight: S.badgeH, fontSize: S.badgeFont }}><span aria-hidden="true">{em}</span><span style={{ fontWeight: 700, color: col, fontFamily: "monospace" }}>{val}</span></div>);
+  const badge = (em, val, col, label) => (<div role="status" aria-label={label || val} style={{ display: "flex", alignItems: "center", gap: 3, background: withAlpha(C.bg2, 0.8), border: "1px solid " + C.bd, borderRadius: 10, padding: S.badgePad, minHeight: S.badgeH, fontSize: S.badgeFont }}><span aria-hidden="true">{em}</span><span style={{ fontWeight: 700, color: col, fontFamily: "monospace" }}>{val}</span></div>);
 
-  const timerBadge = timed ? (<div role="timer" aria-label={"Time remaining: " + Math.floor(timeLeft / 60) + " minutes " + (timeLeft % 60) + " seconds"} style={{ display: "flex", alignItems: "center", gap: 3, background: timeLeft <= 30 ? "rgba(248,113,113,.15)" : T.bg2 + "cc", border: "1px solid " + (timeLeft <= 30 ? "rgba(248,113,113,.3)" : T.bd), borderRadius: 10, padding: S.badgePad, minHeight: S.badgeH, fontSize: S.badgeFont, animation: timeLeft <= 10 ? "hintPulse 1s ease-in-out infinite" : "none" }}><span aria-hidden="true">{"⏱"}</span><span style={{ fontWeight: 700, color: timeLeft <= 30 ? "#fca5a5" : T.a2, fontFamily: "monospace" }}>{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, "0")}</span></div>) : null;
+  const timerBadge = timed ? (<div role="timer" aria-label={"Time remaining: " + Math.floor(timeLeft / 60) + " minutes " + (timeLeft % 60) + " seconds"} style={{ display: "flex", alignItems: "center", gap: 3, background: timeLeft <= 30 ? "rgba(248,113,113,.15)" : withAlpha(C.bg2, 0.8), border: "1px solid " + (timeLeft <= 30 ? "rgba(248,113,113,.3)" : C.bd), borderRadius: 10, padding: S.badgePad, minHeight: S.badgeH, fontSize: S.badgeFont, animation: timeLeft <= 10 ? "hintPulse 1s ease-in-out infinite" : "none" }}><span aria-hidden="true">{"⏱"}</span><span style={{ fontWeight: 700, color: timeLeft <= 30 ? "#fca5a5" : C.a2, fontFamily: "monospace" }}>{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, "0")}</span></div>) : null;
 
-  const progBar = (<div role="progressbar" aria-valuenow={Math.round(prog)} aria-valuemin={0} aria-valuemax={100} aria-label={"Progress: " + found.size + " of " + words.length + " words found"} style={{ flex: 1, height: 4, background: "rgba(255,255,255,.05)", borderRadius: 3, overflow: "hidden", minWidth: 30 }}><div style={{ height: "100%", width: prog + "%", background: "linear-gradient(90deg," + wa(T.a1) + "," + wa(T.a2) + ")", borderRadius: 3, transition: "width .5s ease", boxShadow: "0 0 6px " + wa(T.a1) + "35" }} /></div>);
+  const progBar = (<div role="progressbar" aria-valuenow={Math.round(prog)} aria-valuemin={0} aria-valuemax={100} aria-label={"Progress: " + found.size + " of " + words.length + " words found"} style={{ flex: 1, height: 4, background: "rgba(255,255,255,.05)", borderRadius: 3, overflow: "hidden", minWidth: 30 }}><div style={{ height: "100%", width: prog + "%", background: USE_CSS_COLORS ? `linear-gradient(90deg, ${C.a1}, ${C.a2})` : `linear-gradient(90deg,${wa(C.a1)},${wa(C.a2)})`, borderRadius: 3, transition: "width .5s ease", boxShadow: USE_CSS_COLORS ? `0 0 6px ${withAlpha(C.a1, 0.35)}` : `0 0 6px ${wa(C.a1)}35` }} /></div>);
 
   const xpBar = (
     <div style={{ width: "100%", maxWidth: 200 }}>
@@ -947,13 +1113,13 @@ function GameInner() {
         <span style={{ fontSize: 11, color: CLR.textMuted, fontFamily: "monospace" }}>{xp}/{xpNeeded}</span>
       </div>
       <div role="progressbar" aria-valuenow={xp} aria-valuemax={xpNeeded} style={{ height: 4, background: "rgba(255,255,255,.05)", borderRadius: 3, overflow: "hidden" }}>
-        <div style={{ height: "100%", width: xpProg + "%", background: "linear-gradient(90deg," + wa(T.a4) + "," + wa(T.a3) + ")", borderRadius: 3, transition: "width .5s ease", boxShadow: xpAnim ? "0 0 12px " + T.a4 : "none" }} />
+        <div style={{ height: "100%", width: xpProg + "%", background: USE_CSS_COLORS ? `linear-gradient(90deg, ${C.a4}, ${C.a3})` : `linear-gradient(90deg,${wa(C.a4)},${wa(C.a3)})`, borderRadius: 3, transition: "width .5s ease", boxShadow: xpAnim ? (USE_CSS_COLORS ? `0 0 12px ${C.a4}` : `0 0 12px ${C.a4}`) : "none" }} />
       </div>
     </div>
   );
 
   const Btn = ({ icon, label, onClick, primary }) => (
-    <button onClick={onClick} aria-label={label} title={label} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, minHeight: S.btnH, padding: S.btnPad, borderRadius: S.btnRadius, border: "1px solid " + (primary ? T.a1 + "40" : T.bd), cursor: "pointer", color: CLR.textSoft, background: primary ? T.a1 + "22" : T.bg2 + "cc", fontSize: S.btnFont, fontWeight: 600, fontFamily: "inherit", transition: "all .15s", outline: "none" }}>
+    <button onClick={onClick} aria-label={label} title={label} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, minHeight: S.btnH, padding: S.btnPad, borderRadius: S.btnRadius, border: "1px solid " + (primary ? withAlpha(C.a1, 0.25) : C.bd), cursor: "pointer", color: C.textSoft, background: primary ? withAlpha(C.a1, 0.13) : withAlpha(C.bg2, 0.8), fontSize: S.btnFont, fontWeight: 600, fontFamily: "inherit", transition: "all .15s", outline: "none" }}>
       <span aria-hidden="true">{icon}</span>
       <span>{label}</span>
     </button>
@@ -967,7 +1133,7 @@ function GameInner() {
     </div>
   );
 
-  const menuBtn = (icon, label, onClick) => (<button onClick={onClick} aria-label={label} style={{ display: "flex", alignItems: "center", justifyContent: "center", minWidth: S.btnH, minHeight: S.btnH, background: T.bg2 + "cc", border: "1px solid " + T.bd, borderRadius: S.btnRadius, color: CLR.textSoft, fontSize: 16, cursor: "pointer", fontFamily: "inherit", outline: "none" }}><span aria-hidden="true">{icon}</span></button>);
+  const menuBtn = (icon, label, onClick) => (<button onClick={onClick} aria-label={label} style={{ display: "flex", alignItems: "center", justifyContent: "center", minWidth: S.btnH, minHeight: S.btnH, background: withAlpha(C.bg2, 0.8), border: "1px solid " + C.bd, borderRadius: S.btnRadius, color: C.textSoft, fontSize: 16, cursor: "pointer", fontFamily: "inherit", outline: "none" }}><span aria-hidden="true">{icon}</span></button>);
 
   // ── STATS PANEL ──
   const statsPanel = showStats ? (
@@ -1057,7 +1223,7 @@ function GameInner() {
           {/* Theme + controls row */}
           <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", justifyContent: "center", flexWrap: "wrap", marginBottom: 4 }}>
             {TH.map((t, i) => (
-              <button key={t.n} onClick={() => setTi(i)} role="radio" aria-checked={ti === i} aria-label={t.n} style={{ width: 34, height: 34, borderRadius: 8, border: "2px solid " + (ti === i ? "#fff" : "transparent"), background: "linear-gradient(135deg," + wa(t.a1) + "," + wa(t.a2) + ")", cursor: "pointer", outline: "none", padding: 0, flexShrink: 0 }} />
+              <button key={t.n} onClick={() => switchTheme(i)} role="radio" aria-checked={ti === i} aria-label={t.n} style={{ width: 34, height: 34, borderRadius: 8, border: "2px solid " + (ti === i ? "#fff" : "transparent"), background: "linear-gradient(135deg," + wa(t.a1) + "," + wa(t.a2) + ")", cursor: "pointer", outline: "none", padding: 0, flexShrink: 0 }} />
             ))}
             <div style={{ width: 1, height: 18, background: CLR.textDim, flexShrink: 0 }} />
             <button onClick={() => setShowStats(true)} aria-label="Stats" style={{ minWidth: 34, minHeight: 34, borderRadius: 8, border: "1px solid " + T.bd, background: T.bg2 + "cc", color: CLR.textSoft, fontSize: 13, cursor: "pointer", fontFamily: "inherit", outline: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>📊</button>
@@ -1223,7 +1389,7 @@ function Mdl({ t, S, score, mc, wc, hints, diff, md, next, close, bonus, timed, 
   const stars = hints === 0 ? 3 : hints <= 2 ? 2 : 1;
   const timeUp = timed && timeLeft <= 0;
   const title = timeUp ? "Time's Up!" : daily ? "Daily Complete!" : "Level Complete!";
-  const boost = (hex) => isColorLimitedBrowser ? boostHex(hex) : hex;
+  function boost(hex) { return isColorLimitedBrowser ? boostHex(hex) : hex; }
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,.75)", display: "flex", alignItems: "center", justifyContent: "center", animation: "fadeIn .3s" }} onClick={e => { if (e.target === e.currentTarget) close() }}>
       <div role="dialog" aria-label={title} style={{ background: t.bg2, border: "1px solid " + t.bd, borderRadius: 18, padding: S.modalPad, textAlign: "center", maxWidth: S.modalW, width: "92%", boxShadow: "0 16px 40px rgba(0,0,0,.5)", animation: "modalPop .4s cubic-bezier(.34,1.56,.64,1)" }}>
@@ -1233,7 +1399,7 @@ function Mdl({ t, S, score, mc, wc, hints, diff, md, next, close, bonus, timed, 
           {[{ n: score, l: "Score" }, { n: mc + "x", l: "Best Combo" }, { n: wc, l: "Words" }, { n: bonus || 0, l: "Bonus" }].map((s, i) => (<div key={i}><div style={{ fontFamily: "monospace", fontSize: 18, fontWeight: 700, color: t.a2 }}>{s.n}</div><div style={{ fontSize: 11, color: CLR.textMuted, letterSpacing: 1 }}>{s.l}</div></div>))}
         </div>
         <div style={{ fontSize: 12, color: CLR.textMuted, margin: "4px 0" }}>{diff.l} · {md === "cascade" ? "Cascade" : "Classic"}{timed ? " · Timed" : ""}</div>
-        <button onClick={next} style={{ display: "inline-block", fontSize: 15, fontWeight: 700, padding: "12px 28px", minHeight: isTouch ? 48 : 44, borderRadius: 12, background: "linear-gradient(135deg," + wa(t.a1) + "," + wa(t.a2) + ")", color: t.bg, cursor: "pointer", marginTop: 10, boxShadow: "0 4px 14px " + t.a1 + "40", border: "none", fontFamily: "inherit" }}>{timeUp ? "Try Again ↻" : "Next Level ➞"}</button>
+        <button onClick={next} style={{ display: "inline-block", fontSize: 15, fontWeight: 700, padding: "12px 28px", minHeight: isTouch ? 48 : 44, borderRadius: 12, background: "linear-gradient(135deg," + boost(t.a1) + "," + boost(t.a2) + ")", color: t.bg, cursor: "pointer", marginTop: 10, boxShadow: "0 4px 14px " + boost(t.a1) + "40", border: "none", fontFamily: "inherit" }}>{timeUp ? "Try Again ↻" : "Next Level ➞"}</button>
       </div>
     </div>
   );

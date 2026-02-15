@@ -1,0 +1,119 @@
+/**
+ * Semantic color tokens for Lexicon game
+ * These tokens are theme-agnostic and map to palette values
+ */
+
+:root {
+  /* ═══ SURFACE COLORS ═══ */
+  --surface-app: var(--palette-bg-1);
+  --surface-primary: var(--palette-bg-2);
+  --surface-secondary: var(--palette-bg-3);
+  --surface-tertiary: var(--palette-bg-4, var(--palette-bg-3));
+  --surface-overlay: var(--palette-bg-2);
+  
+  /* ═══ TEXT COLORS (Dark Mode Default) ═══ */
+  --text-primary: rgba(255,255,255,.82);
+  --text-secondary: rgba(255,255,255,.55);
+  --text-tertiary: rgba(255,255,255,.4);
+  --text-disabled: rgba(255,255,255,.25);
+  --text-decorative: rgba(255,255,255,.15);
+  --text-on-primary: #ffffff;
+  --text-on-surface: var(--text-primary);
+  
+  /* ═══ BORDER COLORS ═══ */
+  --border-default: rgba(255,255,255,.12);
+  --border-strong: rgba(255,255,255,.24);
+  --border-subtle: rgba(255,255,255,.06);
+  
+  /* ═══ BRAND/ACCENT COLORS ═══ */
+  --color-primary: var(--palette-accent-1);
+  --color-primary-hover: var(--palette-accent-1-hover, var(--palette-accent-1));
+  --color-secondary: var(--palette-accent-2);
+  --color-tertiary: var(--palette-accent-3);
+  
+  /* ═══ SEMANTIC COLORS ═══ */
+  --color-success: var(--palette-accent-5);
+  --color-warning: var(--palette-accent-4);
+  --color-error: #f87171;
+  --color-info: var(--palette-accent-2);
+  
+  /* ═══ COMPONENT TOKENS ═══ */
+  /* Grid cells */
+  --cell-bg: var(--surface-secondary);
+  --cell-bg-hover: var(--surface-tertiary);
+  --cell-bg-selected: var(--color-primary);
+  --cell-bg-found: var(--color-success);
+  --cell-border: var(--border-subtle);
+  --cell-text: var(--text-primary);
+  --cell-text-selected: var(--text-on-primary);
+  --cell-text-found: var(--text-on-primary);
+  
+  /* Buttons */
+  --button-primary-bg: var(--color-primary);
+  --button-primary-text: var(--text-on-primary);
+  --button-primary-border: transparent;
+  --button-secondary-bg: var(--surface-primary);
+  --button-secondary-text: var(--text-secondary);
+  --button-secondary-border: var(--border-default);
+  
+  /* Badges/Chips */
+  --chip-bg: var(--surface-primary);
+  --chip-bg-active: var(--color-success);
+  --chip-text: var(--text-secondary);
+  --chip-text-active: var(--text-on-primary);
+  --chip-border: var(--border-default);
+  
+  /* Modal/Overlay */
+  --modal-bg: var(--surface-primary);
+  --modal-border: var(--border-default);
+  --overlay-backdrop: rgba(0,0,0,.6);
+  
+  /* Glow/Shadow */
+  --glow-color: var(--palette-glow);
+  --shadow-default: 0 2px 8px rgba(0,0,0,.15);
+  --shadow-strong: 0 4px 20px rgba(0,0,0,.3);
+}
+
+/* ═══ LIGHT MODE OVERRIDES ═══ */
+@media (prefers-color-scheme: light) {
+  :root {
+    /* Invert text colors for light backgrounds */
+    --text-primary: rgba(0,0,0,.87);
+    --text-secondary: rgba(0,0,0,.6);
+    --text-tertiary: rgba(0,0,0,.45);
+    --text-disabled: rgba(0,0,0,.25);
+    --text-decorative: rgba(0,0,0,.12);
+    --text-on-primary: #ffffff;
+    
+    /* Invert borders */
+    --border-default: rgba(0,0,0,.12);
+    --border-strong: rgba(0,0,0,.24);
+    --border-subtle: rgba(0,0,0,.06);
+    
+    /* Adjust shadows */
+    --shadow-default: 0 2px 8px rgba(0,0,0,.08);
+    --shadow-strong: 0 4px 20px rgba(0,0,0,.15);
+    
+    /* Overlay backdrop lighter */
+    --overlay-backdrop: rgba(0,0,0,.4);
+  }
+}
+
+/* ═══ HIGH CONTRAST MODE ═══ */
+@media (prefers-contrast: high) {
+  :root {
+    --text-primary: rgba(255,255,255,1);
+    --text-secondary: rgba(255,255,255,.85);
+    --border-default: rgba(255,255,255,.5);
+    --border-strong: rgba(255,255,255,.75);
+  }
+}
+
+@media (prefers-color-scheme: light) and (prefers-contrast: high) {
+  :root {
+    --text-primary: rgba(0,0,0,1);
+    --text-secondary: rgba(0,0,0,.85);
+    --border-default: rgba(0,0,0,.5);
+    --border-strong: rgba(0,0,0,.75);
+  }
+}

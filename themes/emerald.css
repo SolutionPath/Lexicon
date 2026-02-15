@@ -1,0 +1,62 @@
+/**
+ * EMERALD THEME: Green nature palette
+ * Vibrant colors with sat >= 70%, lightness 50-60% for accents
+ */
+
+[data-theme="emerald"] {
+  /* ═══ DARK MODE PALETTE (Default) ═══ */
+  --palette-bg-1: #051509;
+  --palette-bg-2: #092218;
+  --palette-bg-3: #0e2818;
+  --palette-bg-4: #143420;
+  
+  /* VIBRANT ACCENTS (sat >= 70%, lightness 50-60%) */
+  --palette-accent-1: hsl(158, 76%, 56%);      /* #34d399 - Vibrant emerald (56% lightness) */
+  --palette-accent-1-hover: hsl(158, 70%, 65%); /* #6ee7b7 - Lighter hover */
+  --palette-accent-2: hsl(84, 81%, 56%);       /* #a3e635 - Vibrant lime (56% lightness) */
+  --palette-accent-3: hsl(188, 95%, 70%);      /* #22d3ee - Vibrant cyan (70% lightness) */
+  --palette-accent-4: hsl(43, 96%, 56%);       /* #fbbf24 - Vibrant amber (56% lightness) */
+  --palette-accent-5: hsl(158, 72%, 70%);      /* #6ee7b7 - Light emerald (70% lightness) */
+  
+  --palette-glow: hsla(158, 76%, 56%, 0.45);   /* Emerald glow */
+  
+  /* Gradient stops */
+  --gradient-primary: linear-gradient(135deg, 
+    hsl(158, 76%, 56%), 
+    hsl(84, 81%, 56%), 
+    hsl(188, 95%, 70%)
+  );
+}
+
+/* ═══ LIGHT MODE PALETTE ═══ */
+[data-theme="emerald"][data-color-scheme="light"] {
+  --palette-bg-1: #f0fdf4; /* Mint tint */
+  --palette-bg-2: #ffffff;
+  --palette-bg-3: #dcfce7;
+  --palette-bg-4: #bbf7d0;
+  
+  /* Adjust accents for contrast on light background */
+  --palette-accent-1: hsl(158, 70%, 45%);      /* #059669 - Dark emerald */
+  --palette-accent-1-hover: hsl(158, 65%, 50%); /* #10b981 - Lighter hover */
+  --palette-accent-2: hsl(84, 75%, 40%);       /* #84cc16 - Dark lime */
+  --palette-accent-3: hsl(188, 85%, 40%);      /* #0891b2 - Dark cyan */
+  --palette-accent-4: hsl(43, 90%, 45%);       /* #d97706 - Dark amber */
+  --palette-accent-5: hsl(158, 65%, 50%);      /* #10b981 - Emerald */
+  
+  --palette-glow: hsla(158, 70%, 45%, 0.25);
+  
+  --gradient-primary: linear-gradient(135deg, 
+    hsl(158, 70%, 45%), 
+    hsl(84, 75%, 40%), 
+    hsl(188, 85%, 40%)
+  );
+}
+
+/* ═══ SIMPLIFIED RENDERING (Samsung, WhatsApp) ═══ */
+[data-theme="emerald"][data-simplified-rendering="true"] {
+  --palette-accent-1: hsl(158, 72%, 60%);
+  --palette-accent-2: hsl(84, 78%, 60%);
+  --palette-accent-3: hsl(188, 90%, 75%);
+  --palette-accent-4: hsl(43, 92%, 60%);
+  --palette-accent-5: hsl(158, 68%, 65%);
+}

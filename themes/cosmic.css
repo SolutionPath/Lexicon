@@ -1,0 +1,63 @@
+/**
+ * COSMIC THEME: Purple/Cyan color palette
+ * Vibrant colors with sat >= 70%, lightness 50-60% for accents
+ */
+
+[data-theme="cosmic"] {
+  /* ═══ DARK MODE PALETTE (Default) ═══ */
+  --palette-bg-1: #080b20;
+  --palette-bg-2: #0e1235;
+  --palette-bg-3: #161d4a;
+  --palette-bg-4: #1c2456;
+  
+  /* VIBRANT ACCENTS (sat >= 70%, lightness 50-60%) */
+  --palette-accent-1: hsl(270, 95%, 75%);      /* #d8b4fe - Vibrant purple (75% lightness) */
+  --palette-accent-1-hover: hsl(270, 90%, 80%); /* #e4c4ff - Lighter hover */
+  --palette-accent-2: hsl(188, 95%, 70%);      /* #6ee7f9 - Vibrant cyan (70% lightness) */
+  --palette-accent-3: hsl(338, 100%, 70%);     /* #ff6ba0 - Vibrant pink (70% lightness) */
+  --palette-accent-4: hsl(43, 96%, 56%);       /* #fbbf24 - Vibrant amber (56% lightness) */
+  --palette-accent-5: hsl(158, 76%, 56%);      /* #34d399 - Vibrant emerald (56% lightness) */
+  
+  --palette-glow: hsla(270, 95%, 75%, 0.45);   /* Purple glow */
+  
+  /* Gradient stops for advanced effects */
+  --gradient-primary: linear-gradient(135deg, 
+    hsl(270, 95%, 75%), 
+    hsl(338, 100%, 70%), 
+    hsl(188, 95%, 70%)
+  );
+}
+
+/* ═══ LIGHT MODE PALETTE ═══ */
+[data-theme="cosmic"][data-color-scheme="light"] {
+  --palette-bg-1: #f5f3ff; /* Lavender tint */
+  --palette-bg-2: #ffffff;
+  --palette-bg-3: #ede9fe;
+  --palette-bg-4: #e0d5f7;
+  
+  /* Adjust accents for contrast on light background (darker but still vibrant) */
+  --palette-accent-1: hsl(270, 85%, 50%);      /* #9333ea - Dark vibrant purple */
+  --palette-accent-1-hover: hsl(270, 80%, 55%); /* #a855f7 - Lighter hover */
+  --palette-accent-2: hsl(188, 85%, 40%);      /* #0891b2 - Dark vibrant cyan */
+  --palette-accent-3: hsl(338, 90%, 50%);      /* #e11d48 - Dark vibrant pink */
+  --palette-accent-4: hsl(43, 90%, 45%);       /* #d97706 - Dark vibrant amber */
+  --palette-accent-5: hsl(158, 70%, 45%);      /* #059669 - Dark vibrant emerald */
+  
+  --palette-glow: hsla(270, 85%, 50%, 0.25);
+  
+  --gradient-primary: linear-gradient(135deg, 
+    hsl(270, 85%, 50%), 
+    hsl(338, 90%, 50%), 
+    hsl(188, 85%, 40%)
+  );
+}
+
+/* ═══ SIMPLIFIED RENDERING (Samsung, WhatsApp) ═══ */
+[data-theme="cosmic"][data-simplified-rendering="true"] {
+  /* Use even higher luminance for better visibility in WebViews */
+  --palette-accent-1: hsl(270, 90%, 80%);  /* Lighter for WebView */
+  --palette-accent-2: hsl(188, 90%, 75%);
+  --palette-accent-3: hsl(338, 95%, 75%);
+  --palette-accent-4: hsl(43, 92%, 60%);
+  --palette-accent-5: hsl(158, 72%, 60%);
+}
