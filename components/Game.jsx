@@ -787,10 +787,11 @@ function GameInner() {
         }
       }
 
-      // Phase 3: Fill remaining empty cells with frequency-weighted random letters
-      for (let r = 0; r < gs; r++) for (let c = 0; c < gs; c++) {
+      // Phase 3: Fill ONLY new cells (not existing board cells) with frequency-weighted random letters
+      newCells.forEach(cellKey => {
+        const [r, c] = cellKey.split(',').map(Number);
         if (ng[r][c] === "") ng[r][c] = rFL();
-      }
+      });
 
       // Phase 3.5: Prevent found words AND bonus words from reappearing after random fill
       let preventionAttempts = 0;

@@ -21,13 +21,20 @@ export function ThemeScript() {
                 colorScheme = prefersDark ? 'dark' : 'light';
               }
               
-              // Detect simplified rendering (no user-agent sniffing!)
+              // Detect simplified rendering (CSS.supports + fallback UA check for known problematic browsers)
               const supportsAdvanced = CSS.supports('background-clip', 'text') 
                 && CSS.supports('mix-blend-mode', 'screen');
               
+              // Fallback: known problematic browsers that pass CSS.supports but still have rendering issues
+              const ua = navigator.userAgent || "";
+              const isProblematicBrowser = /WhatsApp|FBAN|FBAV|Instagram|Twitter|Line|SamsungBrowser|wv\)|FB_IAB|LinkedIn/i.test(ua);
+              
+              // Use simplified rendering if CSS doesn't support advanced features OR is a known problematic browser
+              const needsSimplifiedRendering = !supportsAdvanced || isProblematicBrowser;
+              
               // Apply data attributes BEFORE first paint
               document.documentElement.setAttribute('data-color-scheme', colorScheme);
-              document.documentElement.setAttribute('data-simplified-rendering', supportsAdvanced ? 'false' : 'true');
+              document.documentElement.setAttribute('data-simplified-rendering', needsSimplifiedRendering ? 'true' : 'false');
               
               // Restore saved theme (if any)
               const savedTheme = localStorage.getItem('lexicon-theme');
