@@ -249,44 +249,55 @@ const ACHV = [
 
 // ══════════════════════════════════════════════════════════
 // RESPONSIVE DESIGN TOKENS
+// Four-tier breakpoint system for proper tablet/desktop/large scaling
 // ══════════════════════════════════════════════════════════
-const getBP = (w) => w >= 960 ? "desktop" : "phone";
+const getBP = (w) => {
+  if (w >= 1440) return "large";
+  if (w >= 1024) return "desktop";
+  if (w >= 768) return "tablet";
+  return "phone";
+};
+
 const SZ = (bp) => {
   const p = bp === "phone";
+  const t = bp === "tablet";
+  const d = bp === "desktop";
+  // l = bp === "large" (for future use)
+  
   return {
-    // Touch targets — 44px min on touch, 36px on desktop
-    btnH: p ? 44 : 36,
-    btnPad: p ? "10px 16px" : "8px 14px",
+    // Touch targets — 44px on phone, scale for mouse on desktop
+    btnH: p ? 44 : t ? 42 : 38,
+    btnPad: p ? "10px 16px" : t ? "9px 15px" : "8px 14px",
     btnFont: p ? 14 : 13,
     btnRadius: 10,
-    // Badges
-    badgePad: p ? "5px 10px" : "4px 9px",
-    badgeH: p ? 30 : 28,
+    // Badges — scale appropriately
+    badgePad: p ? "5px 10px" : t ? "5px 9px" : "4px 9px",
+    badgeH: p ? 30 : t ? 29 : 28,
     badgeFont: p ? 12 : 11,
     // Chips — must be readable
-    chipPad: p ? "6px 10px" : "5px 9px",
+    chipPad: p ? "6px 10px" : t ? "6px 9px" : "5px 9px",
     chipFont: p ? 13 : 12,
-    // Typography — 11px absolute minimum
+    // Typography — fluid scaling
     labelFont: 11,
     metaFont: 11,
     bodyFont: p ? 14 : 14,
-    defTitleFont: p ? 15 : 16,
+    defTitleFont: p ? 15 : t ? 16 : 17,
     defBodyFont: p ? 13 : 13,
-    headingFont: p ? 32 : 48,
-    // Spacing
-    gap: p ? 3 : 4,
-    gridPad: p ? 4 : 8,
-    gridRadius: p ? 8 : 14,
-    cellRadius: p ? 5 : 7,
-    pageGutter: p ? 8 : 14,
-    sectionGap: p ? 3 : 6,
+    headingFont: p ? 32 : t ? 42 : d ? 52 : 56,
+    // Spacing — progressive scale
+    gap: p ? 3 : t ? 4 : 5,
+    gridPad: p ? 4 : t ? 8 : 12,
+    gridRadius: p ? 8 : t ? 12 : 14,
+    cellRadius: p ? 5 : t ? 6 : 7,
+    pageGutter: p ? 8 : t ? 14 : d ? 18 : 24,
+    sectionGap: p ? 3 : t ? 5 : 6,
     // Theme circles
-    themeSize: p ? 36 : 36,
-    // Sidebar (desktop only)
-    sideW: 210,
-    // Modal
-    modalW: p ? "92%" : 340,
-    modalPad: p ? 18 : 24,
+    themeSize: p ? 36 : t ? 38 : 40,
+    // Sidebar — scale with viewport
+    sideW: t ? 190 : d ? 220 : 260,
+    // Modal — appropriate sizing per breakpoint
+    modalW: p ? "92%" : t ? 400 : 440,
+    modalPad: p ? 18 : t ? 22 : 26,
   };
 };
 
@@ -529,8 +540,9 @@ function GameInner() {
   const bp = getBP(dim.w);
   const S = useMemo(() => SZ(bp), [bp]);
   const isPhone = bp === "phone";
-  const isDesktop = bp === "desktop";
-  const isTouch = isPhone;
+  const isTablet = bp === "tablet";
+  const isDesktop = bp === "desktop" || bp === "large"; // Desktop includes large screens
+  const isTouch = isPhone || isTablet; // Tablets are touch devices
   
   // ══════════════════════════════════════════════════════════
   // COLOR MAPPING OBJECT (Phase 3) - For incremental migration

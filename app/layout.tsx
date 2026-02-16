@@ -39,7 +39,23 @@ export default function RootLayout({
         <meta name="msapplication-TileColor" content="#0d0d1a" />
         <meta name="msapplication-tap-highlight" content="no" />
       </head>
-      <body style={{ margin: 0, padding: 0 }}>{children}</body>
+      <body style={{ margin: 0, padding: 0 }}>
+        {/* Skip link for keyboard users */}
+        <a href="#main-content" className="skip-link">
+          Skip to game
+        </a>
+        
+        {/* ARIA live region for screen reader announcements */}
+        <div
+          id="lexicon-announcer"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="sr-only"
+        />
+        
+        {children}
+      </body>
     </html>
   )
 }
